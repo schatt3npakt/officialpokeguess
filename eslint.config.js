@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 
 export default [
-  { ignores: ['node_modules/', 'www/precache-manifest.js'] },
+  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'www/precache-manifest.js'] },
   js.configs.recommended,
   {
     files: ['www/**/*.js'],
@@ -20,7 +20,7 @@ export default [
     }
   },
   {
-    files: ['tools/**/*.mjs', 'test/**/*.js', 'eslint.config.js'],
+    files: ['tools/**/*.mjs', 'test/**/*.js', 'eslint.config.js', 'playwright.config.js'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
@@ -40,7 +40,7 @@ export default [
     }
   },
   {
-    files: ['tools/**/*.mjs', 'test/**/*.js', 'eslint.config.js'],
+    files: ['tools/**/*.mjs', 'test/**/*.js', 'eslint.config.js', 'playwright.config.js'],
     rules: { 'no-restricted-imports': 'off' }
   }
 ]

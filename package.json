@@ -4,16 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Pokemon Guess! - buildless web components app, deployable to any static host (www/).",
+  "engines": {
+    "node": "^26.13.1"
+  },
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
-    "format": "prettier --write \"www/**/*.{js,css,html}\" \"tools/**/*.mjs\" \"test/**/*.js\"",
+    "format": "prettier --write \"www/**/*.{js,css,html}\" \"tools/**/*.mjs\" \"test/**/*.js\" playwright.config.js",
     "sw": "node tools/build-sw-manifest.mjs",
     "images": "sh tools/convert-images.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
     "prettier": "^3.10.1"

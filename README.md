@@ -19,12 +19,14 @@ Commit the regenerated `www/precache-manifest.js` together with your changes.
 
 ## Development
 
-Requires Node.js 20+ for the dev tooling only (`npm install` installs eslint and prettier).
+Use Node.js 26.13.1 LTS for development tooling. With nvm, run `nvm install` and `nvm use` from
+the repository root to select the version in [`.nvmrc`](.nvmrc). Install dependencies with `npm ci`.
 
 | Command          | What it does                                                                      |
 | ---------------- | --------------------------------------------------------------------------------- |
 | `npm run serve`  | Static dev server on http://localhost:8080 (`-- --base /sub/` to test a sub-path) |
 | `npm test`       | Unit tests for game rules, persistence and data (`node --test`, no packages)      |
+| `npm run test:e2e` | Playwright browser tests and screenshots across three viewport sizes              |
 | `npm run lint`   | ESLint (also forbids bare npm imports in `www/`)                                  |
 | `npm run format` | Prettier                                                                          |
 | `npm run sw`     | Regenerate `www/precache-manifest.js` (service-worker version and file list)      |
@@ -32,6 +34,14 @@ Requires Node.js 20+ for the dev tooling only (`npm install` installs eslint and
 
 The service worker is skipped on `localhost` so you always see fresh files. Append `?sw` to the URL
 to test offline mode and updates locally.
+
+### Browser tests
+
+Run `npx playwright install chromium` once after `npm ci`. `npm run test:e2e` starts the static
+server on port 4173 under `/pokeguess/` and checks first launch, catching, fleeing, and Pokédex
+search and detail. It also saves PNGs of the guess screen, Options, and Pokédex in `test-results/`
+for mobile (390 × 844), tablet (768 × 1024), and desktop (1440 × 900). The PNGs are available for
+visual review. To regenerate just those captures, run `npm run test:e2e -- --grep @screenshots`.
 
 ## Structure
 
@@ -47,7 +57,7 @@ www/
     game/                 pure rules (rules.js, player.js, options.js, gens.js) + round controller (round.js)
     components/           <pg-*> custom elements, one per file
 tools/                    dev server, service-worker manifest generator, image conversion
-test/                     node:test suites
+test/                     node:test suites and Playwright tests (e2e/)
 ```
 
 How the code fits together:
