@@ -3,13 +3,15 @@ import { css, html } from '../core/css.js'
 import { store } from '../core/state.js'
 import { play } from '../core/audio.js'
 import { asset } from '../core/paths.js'
-import { LANGUAGES } from '../core/i18n.js'
+import { LANGUAGES, t } from '../core/i18n.js'
 import { THEME_COLORS } from '../core/theme.js'
 import { game } from '../game/round.js'
 import { LAYER_TRANSITION_MS } from './pg-layer.js'
 import './pg-toggle.js'
+import './pg-favorite-picker.js'
 
 const FLAGS = { en: 'img/icons/en.svg', de: 'img/icons/de.svg', fr: 'img/icons/fr.png' }
+const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' }
 
 /**
  * Player options (name, colour, Game Boy mode, audio, language). Native modal <dialog>,
@@ -35,6 +37,8 @@ class PgOptionsDialog extends BaseElement {
             <pg-toggle class="show-name" data-i18n-label="Options.showNameBelowClock"></pg-toggle>
           </div>
 
+          <pg-favorite-picker></pg-favorite-picker>
+
           <div>
             <p class="label" data-i18n="Options.favoriteColor"></p>
             <div class="color-picker">
@@ -50,11 +54,21 @@ class PgOptionsDialog extends BaseElement {
           <div class="language-selects">
             <p class="label" data-i18n="Options.lang"></p>
             <div class="languages">
-              ${LANGUAGES.map((l) => `<button type="button" data-lang="${l}" aria-label="${l}"><img src="${asset(FLAGS[l])}" alt=""></button>`).join('')}
+              ${LANGUAGES.map((lang) => {
+                const flag = FLAGS[lang] ? `<img src="${asset(FLAGS[lang])}" alt="">` : ''
+                return `<button type="button" data-lang="${lang}" aria-label="${LANGUAGE_NAMES[lang]}" lang="${lang}">${flag}</button>`
+              }).join('')}
             </div>
           </div>
 
-          <button type="button" class="submit" data-i18n="Options.save"></button>
+          <div class="actions">
+            <div class="fullscreen-control">
+              <button type="button" class="fullscreen"></button>
+              <p class="fullscreen-status" role="status" hidden></p>
+            </div>
+            <button type="button" class="submit" data-i18n="Options.save"></button>
+            <button type="button" class="tutorial" data-i18n="Tutorial.replay" hidden></button>
+          </div>
 
           <div class="disclaimer">
             <div>
@@ -146,6 +160,18 @@ class PgOptionsDialog extends BaseElement {
         @media (min-width: 720px) {
           grid-template-columns: 2fr 1fr;
         }
+
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+          label > .label {
+            width: fit-content;
+            transform-origin: left center;
+            transition: transform 0.25s ease;
+          }
+
+          label:hover > .label {
+            transform: scale(1.05);
+          }
+        }
       }
 
       input {
@@ -160,6 +186,11 @@ class PgOptionsDialog extends BaseElement {
 
         &::placeholder {
           color: var(--contrast-color);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
         }
       }
 
@@ -179,10 +210,7 @@ class PgOptionsDialog extends BaseElement {
           height: 35px;
           width: 35px;
           border-radius: 5px;
-          transition:
-            transform 0.25s ease-out,
-            opacity 0.25s ease-out;
-          transform: scale(1);
+          transition: opacity 0.25s ease-out;
           filter: var(--gb-filter);
           mix-blend-mode: var(--img-blend);
 
@@ -192,10 +220,15 @@ class PgOptionsDialog extends BaseElement {
             width: 50px;
           }
 
-          &.active,
-          &:hover,
+          &.active {
+            box-shadow:
+              0 0 0 2px var(--contrast-color),
+              0 0 0 4px var(--theme-color);
+          }
+
           &:focus-visible {
-            transform: scale(1.1);
+            outline: 2px dashed var(--theme-color);
+            outline-offset: 5px;
           }
         }
 
@@ -227,10 +260,7 @@ class PgOptionsDialog extends BaseElement {
           width: 28px;
           border-radius: 5px;
           overflow: hidden;
-          transition:
-            transform 0.25s ease-out,
-            opacity 0.25s ease-out;
-          transform: scale(1);
+          transition: opacity 0.25s ease-out;
           opacity: 0.5;
           filter: var(--gb-filter);
           mix-blend-mode: var(--img-blend);
@@ -241,11 +271,19 @@ class PgOptionsDialog extends BaseElement {
             width: 50px;
           }
 
-          &.active,
+          &.active {
+            box-shadow: 0 0 0 2px var(--theme-color);
+            opacity: 1;
+          }
+
           &:hover,
           &:focus-visible {
-            transform: scale(1.1);
             opacity: 1;
+          }
+
+          &:focus-visible {
+            outline: 2px dashed var(--theme-color);
+            outline-offset: 4px;
           }
         }
 
@@ -254,6 +292,10 @@ class PgOptionsDialog extends BaseElement {
           width: 100%;
           height: 100%;
           object-fit: cover;
+        }
+
+        [data-lang='it'] {
+          background: linear-gradient(to right, #009246 33.333%, #fff 33.333% 66.666%, #ce2b37 66.666%);
         }
 
         &:hover button:not(:hover) {
@@ -273,6 +315,41 @@ class PgOptionsDialog extends BaseElement {
         margin-top: 20px;
         transform: scale(0);
         animation: pop-in 0.25s ease forwards;
+      }
+
+      .actions {
+        display: grid;
+        gap: 12px;
+      }
+
+      .fullscreen-control {
+        text-align: center;
+      }
+
+      .fullscreen-status {
+        margin: 8px 0 0;
+        font-size: 0.875rem;
+      }
+
+      .tutorial,
+      .fullscreen {
+        cursor: pointer;
+        justify-self: center;
+        color: var(--theme-color);
+        background: transparent;
+        border: 1px solid currentColor;
+        border-radius: 15px;
+        padding: 8px 15px;
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: default;
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
       }
 
       .disclaimer {
@@ -309,10 +386,14 @@ class PgOptionsDialog extends BaseElement {
     `
   ]
 
+  #fullscreenPending = false
+  #fullscreenFailed = false
+
   connected() {
     const dialog = this.$('dialog')
     const layer = this.$('pg-layer')
     const input = this.$('input')
+    const tutorial = this.$('.tutorial')
 
     this.listen(input, 'input', () => this.#renderHeadline())
     this.listen(input, 'keyup', (event) => {
@@ -320,6 +401,15 @@ class PgOptionsDialog extends BaseElement {
       else play('typing')
     })
     this.listen(this.$('.submit'), 'click', () => this.#save())
+    this.listen(tutorial, 'click', () => store.update('ui', { tutorialOpen: true }))
+    this.listen(this.$('.fullscreen'), 'click', () => this.#toggleFullscreen())
+    this.listen(document, 'fullscreenchange', () => {
+      this.#fullscreenFailed = false
+      this.#renderFullscreen()
+    })
+    this.listen(dialog, 'close', () => {
+      if (store.state.ui.firstRunSetup) store.update('ui', { firstRunSetup: false, tutorialOpen: true })
+    })
     // Esc saves instead of discarding, so the dialog can never close without a name being set.
     this.listen(dialog, 'cancel', (event) => {
       event.preventDefault()
@@ -353,9 +443,18 @@ class PgOptionsDialog extends BaseElement {
         this.$('.audio').on = settings.audioEnabled
         for (const b of this.$$('[data-color]'))
           b.classList.toggle('active', b.dataset.color === settings.themeColor)
-        for (const b of this.$$('[data-lang]'))
-          b.classList.toggle('active', b.dataset.lang === settings.language)
+        for (const button of this.$$('[data-lang]')) {
+          const active = button.dataset.lang === settings.language
+          button.classList.toggle('active', active)
+          button.setAttribute('aria-pressed', String(active))
+        }
+        this.#renderHeadline()
       }
+    )
+
+    this.watch(
+      (s) => s.ui.firstRunSetup,
+      (firstRun) => (tutorial.hidden = firstRun)
     )
 
     this.watch(
@@ -364,14 +463,49 @@ class PgOptionsDialog extends BaseElement {
         if (open) {
           input.value = store.state.settings.userName
           this.#renderHeadline()
-          if (!dialog.open) dialog.showModal()
           layer.open = true
+          if (!dialog.open) dialog.showModal()
+          this.#fullscreenFailed = false
+          this.#renderFullscreen()
         } else if (dialog.open) {
           layer.open = false
-          this.later(() => dialog.close(), LAYER_TRANSITION_MS)
+          this.later(() => {
+            if (!store.state.ui.optionsOpen) dialog.close()
+          }, LAYER_TRANSITION_MS)
         }
       }
     )
+  }
+
+  translate() {
+    super.translate()
+    this.#renderFullscreen()
+  }
+
+  #renderFullscreen() {
+    const button = this.$('.fullscreen')
+    const status = this.$('.fullscreen-status')
+    button.disabled =
+      !document.fullscreenEnabled || typeof document.documentElement.requestFullscreen !== 'function'
+    button.textContent = t(document.fullscreenElement ? 'Options.exitFullscreen' : 'Options.enterFullscreen')
+    status.hidden = !button.disabled && !this.#fullscreenFailed
+    status.textContent = t(button.disabled ? 'Options.fullscreenUnavailable' : 'Options.fullscreenFailed')
+  }
+
+  async #toggleFullscreen() {
+    if (this.#fullscreenPending || this.$('.fullscreen').disabled) return
+    this.#fullscreenPending = true
+    this.#fullscreenFailed = false
+    this.#renderFullscreen()
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      this.#fullscreenFailed = true
+    } finally {
+      this.#fullscreenPending = false
+      this.#renderFullscreen()
+    }
   }
 
   #toggleSetting(field) {
@@ -381,16 +515,21 @@ class PgOptionsDialog extends BaseElement {
   #renderHeadline() {
     const name = this.$('input').value
     const el = this.$('.headline')
-    el.textContent = name ? `Hi, ${name}!` : 'Hi!'
+    el.textContent = name
+      ? t('Options.greetingWithName').replace('{name}', () => name)
+      : t('Options.greeting')
     el.classList.toggle('small', name.length >= 5)
   }
 
   #save() {
     if (!store.state.ui.optionsOpen) return
-    store.update('settings', { userName: this.$('input').value })
+    store.update('settings', {
+      userName: this.$('input').value,
+      ...(store.state.ui.firstRunSetup ? { tutorialComplete: false } : {})
+    })
     play('confirm')
-    store.update('ui', { optionsOpen: false })
     game.reset(false)
+    store.update('ui', { optionsOpen: false })
   }
 }
 

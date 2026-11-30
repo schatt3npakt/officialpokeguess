@@ -1,7 +1,9 @@
 import { dataUrl } from './paths.js'
 import { store } from './state.js'
 
-export const LANGUAGES = Object.freeze(['en', 'de', 'fr'])
+export const LANGUAGES = Object.freeze(['en', 'de', 'fr', 'it'])
+
+export const normalizeSearch = (value) => value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 
 let dictionary = {}
 

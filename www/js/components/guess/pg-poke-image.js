@@ -1,63 +1,55 @@
 import { BaseElement, define } from '../../core/base-element.js'
 import { css, html } from '../../core/css.js'
 import { pokemonImage } from '../../core/paths.js'
+import { game } from '../../game/round.js'
 
 const outline = (px, color = 'var(--theme-color)') =>
   `drop-shadow(${px}px 0 0 ${color}) drop-shadow(-${px}px 0 0 ${color}) drop-shadow(0 ${px}px 0 ${color}) drop-shadow(0 -${px}px 0 ${color})`
 
-/**
- * The Pokémon artwork: silhouette while guessing, revealed / fleeing animations at the end.
- * Dispatches `pg-image-loading` (detail: boolean) so the view can show a spinner.
- */
+/** The Pokémon silhouette, reveal animations, and artwork fallback. */
 class PgPokeImage extends BaseElement {
-  static template = html`<img alt="" decoding="async" />`
+  static template = html`
+    <div class="visual" hidden><img alt="" decoding="async" /></div>
+    <p class="fallback" data-i18n="Guess.artworkUnavailable" hidden></p>
+  `
 
   static styles = [
     css`
       :host {
-        display: contents;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      :host([concealed]) {
+        visibility: hidden;
+      }
+
+      .visual {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: clip-path 0.25s ease-out;
+        mix-blend-mode: var(--img-blend);
       }
 
       img {
         display: block;
-        width: auto;
+        width: 100%;
         height: 100%;
-        max-height: 180px;
-        position: fixed;
-        top: 120px;
-        left: 50%;
-        transform: translateX(-50%);
-        transition:
-          clip-path 0.25s ease-out,
-          opacity 0.25s ease-out;
+        object-fit: contain;
         filter: brightness(0) ${outline(1)};
-        mix-blend-mode: var(--img-blend);
-
-        @media (max-width: 720px) and (orientation: landscape) {
-          left: 100px;
-        }
 
         @media (min-width: 720px) {
-          top: 180px;
-          max-height: 160px;
           filter: brightness(0) ${outline(2)};
-        }
-
-        @media (min-width: 1200px) {
-          max-height: 230px;
-        }
-
-        @media (min-width: 1700px) {
-          max-height: 400px;
-        }
-
-        @media (max-height: 500px) {
-          max-height: 110px;
         }
       }
 
-      .loading {
-        opacity: 0;
+      .fallback {
+        color: var(--theme-color);
+        margin: 0;
+        text-align: center;
       }
 
       .obscure0 {
@@ -73,150 +65,184 @@ class PgPokeImage extends BaseElement {
         clip-path: inset(-10px -10px -10px 50%);
       }
 
-      .night.mythical:not(.reveal) {
-        animation: glow-mythical 5s infinite ease-in-out;
-        filter: brightness(0) ${outline(1)} drop-shadow(0 0 2px rgb(238, 232, 170));
+      .night.mythical:not(.show, .reveal, .flee, .flee-reveal) {
+        --glow: palegoldenrod;
       }
 
-      .night.legendary:not(.reveal) {
-        animation: glow-legendary 5s infinite ease-in-out;
-        filter: brightness(0) ${outline(1)} drop-shadow(0 0 2px rgb(192, 192, 192));
+      .night.legendary:not(.show, .reveal, .flee, .flee-reveal) {
+        --glow: silver;
       }
 
-      .show {
-        filter: brightness(1) ${outline(2)} !important;
+      .night:is(.mythical, .legendary):not(.show, .reveal, .flee, .flee-reveal) {
+        animation: glow 5s infinite ease-in-out;
       }
 
-      .hide {
-        opacity: 0;
-
-        &.reveal {
-          opacity: 1;
-        }
+      .show img {
+        filter: ${outline(2)};
       }
 
       .reveal {
         animation:
-          reveal-and-bounce 2s ease forwards,
+          reveal-bounce 2s ease forwards,
           minify-pokemon 0.5s ease 3.75s forwards;
         clip-path: inset(-10px -10px -10px -10px);
       }
 
-      .flee {
+      .reveal:not(.show) img {
+        animation: reveal-brightness 2s ease forwards;
+      }
+
+      .flee,
+      .flee-reveal {
         animation: pokemon-flee 2s ease forwards;
       }
 
       .flee-reveal {
-        animation: pokemon-flee-reveal 2s ease forwards;
+        transition: none;
       }
 
-      @keyframes reveal-and-bounce {
-        0% {
-          transform: translateX(-50%) scale(1);
-          filter: brightness(0);
+      .flee-reveal:not(.show) img {
+        filter: none;
+      }
+
+      @supports (mask-image: none) {
+        .visual::before {
+          position: absolute;
+          inset: 0;
+          content: '';
+          background: var(--theme-color);
+          mask: var(--round-artwork) center / contain no-repeat;
+        }
+
+        .visual:not(.show, .reveal, .flee-reveal) img {
+          opacity: 0;
+        }
+
+        .visual:is(.show, .flee-reveal)::before {
+          display: none;
+        }
+
+        .reveal:not(.show) img {
+          filter: none;
+          animation: reveal-color 2s ease both;
+        }
+
+        .reveal:not(.show)::before {
+          animation: reveal-color 2s ease reverse both;
+        }
+      }
+
+      @keyframes reveal-bounce {
+        0%,
+        100% {
+          transform: scale(1);
         }
         15% {
-          transform: translateX(-50%) scale(0.9);
-          filter: brightness(0);
+          transform: scale(0.9);
         }
         85% {
-          transform: translateX(-50%) scale(1.1);
+          transform: scale(1.1);
+        }
+      }
+
+      @keyframes reveal-brightness {
+        0%,
+        15% {
+          filter: brightness(0);
+        }
+        85%,
+        100% {
           filter: brightness(1);
         }
+      }
+
+      @keyframes reveal-color {
+        0%,
+        15% {
+          opacity: 0;
+        }
+        85%,
         100% {
-          transform: translateX(-50%) scale(1);
-          filter: brightness(1);
+          opacity: 1;
         }
       }
 
       @keyframes minify-pokemon {
         0% {
-          transform: translateX(-50%) scale(1);
-          filter: brightness(1);
+          transform: scale(1);
         }
         50% {
-          transform: translateX(-50%) scale(1.1);
-          filter: brightness(1);
+          transform: scale(1.1);
         }
         90% {
           opacity: 1;
-          transform: translateX(-50%) scale(0.2);
-          filter: brightness(1);
+          transform: scale(0.2);
         }
         100% {
           opacity: 0;
-          transform: translateX(-50%) scale(0.2);
-          filter: brightness(1);
+          transform: scale(0.2);
         }
       }
 
       @keyframes pokemon-flee {
         0% {
-          transform: translateX(-50%) scale(1);
-          filter: brightness(0) ${outline(2)};
+          transform: scale(1);
         }
         50% {
           opacity: 1;
-          transform: translateX(-70%) scale(0.9);
-          filter: brightness(0) ${outline(2)};
+          transform: translateX(-20%) scale(0.9);
         }
         100% {
           opacity: 0;
           transform: translateX(100%) scale(1);
-          filter: brightness(0) ${outline(2)};
         }
       }
 
-      @keyframes pokemon-flee-reveal {
-        0% {
-          transform: translateX(-50%) scale(1);
-          filter: brightness(1);
-        }
-        50% {
-          opacity: 1;
-          transform: translateX(-70%) scale(0.9);
-          filter: brightness(1);
-        }
+      @keyframes glow {
+        0%,
         100% {
-          opacity: 0;
-          transform: translateX(100%) scale(1);
-          filter: brightness(1);
+          filter: drop-shadow(0 0 2px var(--glow));
         }
-      }
-
-      @keyframes glow-legendary {
         50% {
-          filter: brightness(0) ${outline(1)} drop-shadow(0 0 10px rgb(169, 169, 169));
-        }
-      }
-
-      @keyframes glow-mythical {
-        50% {
-          filter: brightness(0) ${outline(1)} drop-shadow(0 0 10px rgb(238, 232, 170));
+          filter: drop-shadow(0 0 10px var(--glow));
         }
       }
     `
   ]
 
+  #request = 0
+
   connected() {
+    const visual = this.$('.visual')
     const img = this.$('img')
-    const setLoading = (loading) => {
-      img.classList.toggle('loading', loading)
-      this.dispatchEvent(
-        new CustomEvent('pg-image-loading', { detail: loading, bubbles: true, composed: true })
-      )
-    }
-    this.listen(img, 'load', () => setLoading(false))
-    this.listen(img, 'error', () => setLoading(false))
+    const fallback = this.$('.fallback')
+    const signal = this.signal
 
     this.watch(
       (s) => s.round?.pokeId,
-      (id) => {
-        if (!id) return
-        const src = pokemonImage(id)
-        if (img.src === src && img.complete) return
-        setLoading(true)
-        img.src = src
+      async (id) => {
+        const request = ++this.#request
+        visual.hidden = true
+        visual.style.removeProperty('--round-artwork')
+        fallback.hidden = true
+        if (!id) {
+          img.removeAttribute('src')
+          return
+        }
+
+        const source = pokemonImage(id)
+        img.src = source
+        let decoded = true
+        try {
+          await img.decode()
+        } catch {
+          decoded = false
+        }
+        if (signal.aborted || request !== this.#request) return
+        if (decoded) visual.style.setProperty('--round-artwork', `url("${source}")`)
+        visual.hidden = !decoded
+        fallback.hidden = decoded
+        game.imageReady(id)
       }
     )
 
@@ -232,9 +258,11 @@ class PgPokeImage extends BaseElement {
         isDay: settings.isDay
       }),
       (s) => {
-        const c = img.classList
-        c.toggle('hide', !s.showPokeImage)
-        for (let i = 0; i < 4; i++) c.toggle(`obscure${i}`, s.showPartOfImage && s.imagePart === i)
+        const c = visual.classList
+        const revealed = s.phase === 'won' || s.phase === 'fled-reveal'
+        this.toggleAttribute('concealed', !s.showPokeImage && !revealed)
+        for (let i = 0; i < 4; i++)
+          c.toggle(`obscure${i}`, s.showPartOfImage && s.imagePart === i && !revealed)
         c.toggle('legendary', s.special === 'legendary')
         c.toggle('mythical', s.special === 'mythical')
         c.toggle('night', !s.isDay)

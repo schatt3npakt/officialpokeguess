@@ -18,7 +18,7 @@ const items = ROUTES.map(
 /** Main navigation (hamburger bottom right). */
 class PgMenu extends BaseElement {
   static template = html`
-    <pg-layer-trigger class="trigger">${icons.hamburger}</pg-layer-trigger>
+    <pg-layer-trigger class="trigger" data-i18n-label="Menu.navigation">${icons.hamburger}</pg-layer-trigger>
     <pg-layer direction="rtl">
       <nav>
         <ul>
@@ -97,6 +97,11 @@ class PgMenu extends BaseElement {
         position: relative;
         cursor: pointer;
 
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 5px;
+        }
+
         @media (min-width: 720px) {
           margin: auto;
           text-align: center;
@@ -141,6 +146,7 @@ class PgMenu extends BaseElement {
   connected() {
     const trigger = this.$('.trigger')
     const layer = this.$('pg-layer')
+    layer.trigger = trigger
 
     this.listen(trigger, 'click', () => {
       store.update('ui', (ui) => ({ ...ui, menuOpen: !ui.menuOpen }))
@@ -154,7 +160,9 @@ class PgMenu extends BaseElement {
     }
     this.listen(this.$('a.options'), 'click', (event) => {
       event.preventDefault()
-      store.update('ui', { menuOpen: false, optionsOpen: true })
+      // Restore focus to the menu trigger before the modal records its opener.
+      store.update('ui', { menuOpen: false })
+      store.update('ui', { optionsOpen: true })
     })
 
     this.watch(

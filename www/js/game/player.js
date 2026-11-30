@@ -1,13 +1,42 @@
-/**
- * Pure player-progress transitions. The shape mirrors the legacy localStorage arrays
- * (see core/persist.js), so data written by the old version stays readable and vice versa.
- */
+/** Current Pokédex records and lifetime totals for catches. */
+export function emptyCatches() {
+  return { records: {}, total: 0, perfect: 0, lastCaughtId: null }
+}
 
-export function recordCatch(player, { id, gen, special, perfect, now = Date.now() }) {
+export function importLegacyCatches(history, ids) {
+  const catches = emptyCatches()
+  for (const id of ids) {
+    if (Number.isSafeInteger(id) && id > 0) catches.records[id] = { timeStamp: null, isPerfect: false }
+  }
+  for (const entry of history) {
+    if (!Number.isSafeInteger(entry?.id) || entry.id <= 0) continue
+    const { id, isPerfect, timeStamp } = entry
+    const earlier = catches.records[id]
+    const timestamp = Number.isFinite(timeStamp) ? timeStamp : null
+    catches.records[id] = {
+      timeStamp: earlier?.timeStamp == null ? timestamp : Math.max(earlier.timeStamp, timestamp ?? -Infinity),
+      isPerfect: Boolean(earlier?.isPerfect || isPerfect)
+    }
+    catches.total++
+    catches.perfect += Number(Boolean(isPerfect))
+    catches.lastCaughtId = id
+  }
+  return catches
+}
+
+export function recordCatch(player, { id, special, perfect, now = Date.now() }) {
+  const { records, total, perfect: perfectTotal } = player.catches
   const next = {
     ...player,
-    pokemonCaught: [...player.pokemonCaught, { gen, id, isPerfect: perfect, timeStamp: now }],
-    pokemonCaughtId: [...player.pokemonCaughtId, id],
+    catches: {
+      records: {
+        ...records,
+        [id]: { timeStamp: now, isPerfect: Boolean(records[id]?.isPerfect || perfect) }
+      },
+      total: total + 1,
+      perfect: perfectTotal + Number(Boolean(perfect)),
+      lastCaughtId: id
+    },
     catchingStreak: [...player.catchingStreak, 1],
     pokemonMet: [...player.pokemonMet, id]
   }
@@ -25,31 +54,13 @@ export function recordFlee(player, { id }) {
 }
 
 export function stats(player) {
-  const last = player.pokemonCaught[player.pokemonCaught.length - 1]
   return {
-    lastCaughtId: last?.id ?? null,
+    lastCaughtId: player.catches.lastCaughtId,
     seen: player.pokemonMet.length,
-    caught: player.pokemonCaught.length,
-    perfect: player.pokemonCaught.filter((p) => p.isPerfect).length,
+    caught: player.catches.total,
+    perfect: player.catches.perfect,
     legendary: player.legendaryPokemonCaught.length,
     mythical: player.mythicalPokemonCaught.length,
     streak: player.catchingStreak.length
   }
-}
-
-/**
- * Per-Pokémon summary for the Pokédex: latest catch time, and whether it was ever caught
- * perfectly.
- * @returns {Map<number, {timeStamp: number, isPerfect: boolean}>}
- */
-export function catchSummary(player) {
-  const map = new Map()
-  for (const entry of player.pokemonCaught) {
-    const prev = map.get(entry.id)
-    map.set(entry.id, {
-      timeStamp: Math.max(prev?.timeStamp ?? 0, entry.timeStamp ?? 0),
-      isPerfect: Boolean(prev?.isPerfect || entry.isPerfect)
-    })
-  }
-  return map
 }

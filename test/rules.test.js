@@ -92,6 +92,16 @@ test('duplicate and miss handling', () => {
   assert.equal(dup.round, round)
 })
 
+test('a hint only blocks the matching key once all of its occurrences are revealed', () => {
+  const first = applyHint(createRound(pokemon('Flabébé'), DEFAULT_OPTIONS), 4)
+  const second = applyHint(first, 6)
+  assert.equal(applyGuess(first, 'e').result, 'hit')
+  assert.equal(applyGuess(first, 'e').round.revealed[6], true)
+  assert.deepEqual(applyGuess(second, 'e'), { round: second, result: 'ignored' })
+  const guessed = applyGuess(first, 'b').round
+  assert.deepEqual(applyGuess(guessed, 'b'), { round: guessed, result: 'ignored' })
+})
+
 test('infiniteGuesses never counts wrong guesses', () => {
   let round = createRound(pokemon('Abra'), DEFAULT_OPTIONS)
   for (const k of 'cdefghijk') round = applyGuess(round, k, { infiniteGuesses: true }).round
@@ -152,6 +162,14 @@ test('pickPokemon honours active gens and caught exclusion', () => {
   const almost = caughtGen1.filter((id) => id !== 150)
   const last = pickPokemon({ activeGens: [1, 2], excludeCaught: true, caughtIds: almost, rng: seq(0, 0.5) })
   assert.equal(last.id, 150)
+})
+
+test('pickPokemon avoids the current species when another eligible species exists', () => {
+  const options = { activeGens: [1], excludeCaught: true, caughtIds: [], avoidId: 1, rng: () => 0 }
+  assert.equal(pickPokemon(options).id, 2)
+  const onlyBulbasaurLeft = Array.from({ length: 150 }, (_, i) => i + 2)
+  assert.equal(pickPokemon({ ...options, caughtIds: onlyBulbasaurLeft }).id, 1)
+  assert.equal(pickPokemon({ ...options, activeGens: [1, 2], caughtIds: onlyBulbasaurLeft }).id, 152)
 })
 
 test('toggleGen never removes the last active generation', () => {

@@ -26,6 +26,12 @@ class PgLives extends BaseElement {
         @media (min-width: 735px) {
           top: 155px;
         }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+          top: 58px;
+          display: flex;
+          gap: 4px;
+        }
       }
 
       .life {
@@ -48,6 +54,12 @@ class PgLives extends BaseElement {
           width: 60px;
           height: 60px;
           margin-top: 10px;
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+          width: 16px;
+          height: 16px;
+          margin-top: 0;
         }
       }
 

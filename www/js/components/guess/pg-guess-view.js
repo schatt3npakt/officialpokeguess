@@ -1,7 +1,7 @@
 import { BaseElement, define } from '../../core/base-element.js'
 import { css, html } from '../../core/css.js'
 import { play } from '../../core/audio.js'
-import { store } from '../../core/state.js'
+import { canPlayRound, isArtworkLoading, store } from '../../core/state.js'
 import { asset } from '../../core/paths.js'
 import { t } from '../../core/i18n.js'
 import { getName } from '../../game/pokedex-data.js'
@@ -18,28 +18,37 @@ import './pg-support.js'
 class PgGuessView extends BaseElement {
   static template = html`
     <div class="wrapper">
-      <div class="reset-layer"></div>
-
       <div class="nopokemon" hidden>
         <p data-i18n="Guess.noPokemon"></p>
         <p data-i18n="Guess.checkGameOptions"></p>
       </div>
 
       <div class="content">
-        <button type="button" class="skip">Skip</button>
+        <div class="skip-controls">
+          <button type="button" class="skip" data-i18n="Guess.skip" disabled></button>
+          <div class="streak">
+            <span data-i18n="PlayerData.pokemonStreak"></span>
+            <span class="streak-count"></span>
+          </div>
+        </div>
 
-        <div class="pokeball-overlay" aria-hidden="true">
-          <span class="top">${icons.ballTop}</span>
-          <span class="bottom">${icons.ballBottom}</span>
+        <div class="artwork">
+          <pg-poke-image></pg-poke-image>
+          <div class="pokeball-overlay" aria-hidden="true">
+            <span class="top">${icons.ballTop}</span>
+            <span class="bottom">${icons.ballBottom}</span>
+          </div>
         </div>
 
         <pg-lives></pg-lives>
-        <pg-poke-image></pg-poke-image>
         <pg-tiles></pg-tiles>
         <pg-keyboard></pg-keyboard>
 
         <div class="feedback" role="status" aria-live="polite"></div>
       </div>
+
+      <div class="loading-layer" aria-hidden="true"></div>
+      <div class="reset-layer" aria-hidden="true"></div>
     </div>
 
     <pg-game-options></pg-game-options>
@@ -56,44 +65,68 @@ class PgGuessView extends BaseElement {
       }
 
       .wrapper {
-        position: relative;
-        margin-top: auto;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden auto;
       }
 
       .content {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+        min-height: 100%;
+        display: grid;
+        grid-template: 'artwork' 1fr 'tiles' auto 'keyboard' auto / minmax(0, 1fr);
+        justify-items: center;
+        gap: clamp(8px, 2dvh, 20px);
+        padding: clamp(10px, 5dvh, 60px) 0 4px;
+
+        @media (orientation: landscape) and (max-height: 500px) {
+          grid-template: 'artwork tiles' auto 'artwork keyboard' auto / minmax(0, 1fr) minmax(0, 3fr);
+          align-content: center;
+          padding-inline: 12px;
+        }
+      }
+
+      .artwork {
+        grid-area: artwork;
+        position: relative;
+        width: min(100%, clamp(100px, 24dvh, 230px));
+        aspect-ratio: 1;
+        align-self: start;
+
+        @media (orientation: landscape) and (max-height: 500px) {
+          width: min(100%, 42dvh);
+          align-self: center;
+        }
+      }
+
+      pg-tiles {
+        grid-area: tiles;
+      }
+
+      pg-keyboard {
+        grid-area: keyboard;
       }
 
       .nopokemon {
         max-width: 480px;
         margin: auto;
+        padding: 20px;
         color: var(--theme-color);
         text-align: center;
         font-size: 24px;
       }
 
-      .loading {
-        .content {
-          opacity: 0.5;
-          pointer-events: none;
-        }
+      .skip-controls {
+        position: fixed;
+        top: 55px;
+        left: 15px;
+        z-index: 1;
+        max-width: 40vw;
+        color: var(--theme-color);
+        font-size: 11px;
 
-        &::after {
-          position: fixed;
-          top: 50%;
-          left: 50%;
-          content: '';
-          display: block;
-          width: 64px;
-          height: 64px;
-          margin: 8px;
-          border-radius: 50%;
-          border: 6px solid var(--theme-color);
-          border-color: var(--theme-color) transparent var(--theme-color) transparent;
-          animation: dual-ring 1.2s linear infinite;
-          transform-origin: top left;
+        @media (min-width: 720px) {
+          top: 75px;
+          font-size: 14px;
         }
       }
 
@@ -101,96 +134,72 @@ class PgGuessView extends BaseElement {
         border: none;
         background-color: var(--theme-color);
         color: var(--contrast-color);
-        padding: 5px;
-        position: fixed;
-        top: 55px;
-        left: 15px;
+        padding: 5px 8px;
         border-radius: 50px;
-        font-size: 10px;
         cursor: pointer;
-        min-width: 50px;
-        transform: scale(1);
         transition: transform 0.25s ease-out;
 
-        &:hover {
+        &:not(:disabled):hover {
           transform: scale(1.05);
         }
 
-        @media (min-width: 720px) {
-          top: 75px;
-          padding: 8px;
-          font-size: 14px;
-          min-width: 60px;
+        &:disabled {
+          cursor: not-allowed;
+          opacity: 0.6;
         }
       }
 
+      .streak {
+        margin-top: 4px;
+      }
+
+      .loading-layer,
       .reset-layer {
         display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        place-items: center;
+        overflow: hidden;
+
+        &::after {
+          content: '';
+        }
+      }
+
+      .loading .loading-layer {
+        display: grid;
+        background-color: var(--contrast-color);
+
+        &::after {
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          border: 6px solid var(--theme-color);
+          border-inline-color: transparent;
+          animation: dual-ring 1.2s linear infinite;
+        }
       }
 
       .resetting .reset-layer {
         animation: fade-left 2s ease-in-out forwards;
-        display: block;
-        position: fixed;
-        top: 75px;
-        left: 0;
+        display: grid;
         background-color: var(--theme-color);
-        height: 100vh;
-        width: 100vw;
-        z-index: 2;
-        overflow: hidden;
-
-        @media (min-width: 720px) {
-          top: 150px;
-        }
 
         &::after {
           animation: pokefade 2s ease-in-out infinite;
           background-color: var(--contrast-color);
           mask: var(--loader) center / 100% 100% no-repeat;
-          display: block;
-          position: fixed;
-          top: 50%;
-          left: 50%;
-          content: '';
           height: 100px;
           width: 100px;
-          transform: translate(-50%, -50%);
-          z-index: 4;
         }
       }
 
       .pokeball-overlay {
-        width: 200px;
-        height: 200px;
-        position: fixed;
-        left: 50%;
-        transform: translateX(-50%);
+        position: absolute;
+        inset: 0;
         z-index: 2;
-        top: 120px;
         pointer-events: none;
-
-        @media (max-width: 720px) and (orientation: landscape) {
-          left: 100px;
-          width: 180px;
-          height: 180px;
-        }
-
-        @media (min-width: 720px) {
-          top: 180px;
-          width: 150px;
-          height: 150px;
-        }
-
-        @media (min-width: 1200px) {
-          width: 200px;
-          height: 200px;
-        }
-
-        @media (min-width: 1700px) {
-          width: 300px;
-          height: 300px;
-        }
 
         .top,
         .bottom {
@@ -251,11 +260,8 @@ class PgGuessView extends BaseElement {
       }
 
       @keyframes dual-ring {
-        0% {
-          transform: rotate(0deg) translate(-50%, -50%);
-        }
-        100% {
-          transform: rotate(360deg) translate(-50%, -50%);
+        to {
+          transform: rotate(360deg);
         }
       }
 
@@ -272,14 +278,14 @@ class PgGuessView extends BaseElement {
 
       @keyframes pokefade {
         0% {
-          transform: translate(calc(100vw - 50%), -50%);
+          transform: translateX(100vw);
         }
         15%,
         85% {
-          transform: scale(1) translate(-50%, -50%);
+          transform: translateX(0);
         }
         100% {
-          transform: rotate(360deg) translate(calc(-100vw - 50%), -50%);
+          transform: translateX(-100vw) rotate(360deg);
         }
       }
 
@@ -305,7 +311,13 @@ class PgGuessView extends BaseElement {
     const skip = this.$('.skip')
     this.listen(skip, 'click', () => game.skip())
     this.listen(skip, 'mouseenter', () => play('rollover'))
-    this.listen(this, 'pg-image-loading', (event) => wrapper.classList.toggle('loading', event.detail))
+
+    this.watch(canPlayRound, (ready) => (skip.disabled = !ready))
+    this.watch(isArtworkLoading, (loading) => wrapper.classList.toggle('loading', loading))
+    this.watch(
+      (s) => s.player.catchingStreak.length,
+      (streak) => (this.$('.streak-count').textContent = String(streak))
+    )
 
     this.watch(
       (s) => s.game.noPokemon,

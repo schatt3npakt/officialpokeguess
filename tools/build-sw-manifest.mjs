@@ -14,7 +14,6 @@ const root = fileURLToPath(new URL('../www/', import.meta.url))
 
 const EXCLUDE = [
   /^assets\/pokemon\//,
-  /^assets\/img\/badges\//,
   /^assets\/sfx\/bgm\.ogg$/,
   /^service-worker\.js$/,
   /^precache-manifest\.js$/,

@@ -11,6 +11,12 @@ import '../pg-toggle.js'
 
 /** Options that only take effect with a new Pokémon; changing them resets the round on close. */
 const RESET_OPTIONS = new Set(['excludeGuessedPokemon', 'infiniteGuesses', 'oneGuessOnly', 'timerMode'])
+const IMAGE_OPTIONS = {
+  revealCaught: 'revealCaughtImage',
+  showPokeImage: 'showImage',
+  showPartOfImage: 'showPartOfImage',
+  showPokemonOnFlee: 'showPokemonOnFlee'
+}
 /** Mutually exclusive difficulty options. */
 const EXCLUSIVE = { infiniteGuesses: 'oneGuessOnly', oneGuessOnly: 'infiniteGuesses' }
 
@@ -20,7 +26,7 @@ const toggle = (option, label) =>
 /** In-game options layer (cog, bottom left). */
 class PgGameOptions extends BaseElement {
   static template = html`
-    <pg-layer-trigger class="bubble"></pg-layer-trigger>
+    <pg-layer-trigger class="bubble" data-i18n-label="Guess.gameOptions"></pg-layer-trigger>
 
     <pg-layer direction="ltr">
       <div class="layer">
@@ -37,16 +43,17 @@ class PgGameOptions extends BaseElement {
             <p data-i18n="Guess.pokemonGenerations"></p>
             <p class="reload-hint" data-i18n="Guess.reloadHint"></p>
             <ul class="gens">
-              ${GENS.map((g) => `<li><pg-toggle data-gen="${g.id}" label="Gen ${g.id}"></pg-toggle></li>`).join('')}
+              ${GENS.map((g) => `<li><pg-toggle data-gen="${g.id}" data-i18n-label="Generations.${g.id}"></pg-toggle></li>`).join('')}
             </ul>
           </section>
 
           <section>
             <p data-i18n="Guess.imageOptions"></p>
+            <p class="reload-hint" data-i18n="Guess.reloadHint"></p>
             <ul class="image-options">
-              ${toggle('revealCaught', 'revealCaughtImage')} ${toggle('showPokeImage', 'showImage')}
-              ${toggle('showPartOfImage', 'showPartOfImage')}
-              ${toggle('showPokemonOnFlee', 'showPokemonOnFlee')}
+              ${Object.entries(IMAGE_OPTIONS)
+                .map(([option, label]) => toggle(option, label))
+                .join('')}
             </ul>
           </section>
 
@@ -224,10 +231,13 @@ class PgGameOptions extends BaseElement {
   ]
 
   #needsReset = false
+  #saving = false
+  #optionsAtOpen
 
   connected() {
     const trigger = this.$('.bubble')
     const layer = this.$('pg-layer')
+    layer.trigger = trigger
 
     this.listen(trigger, 'click', () => this.#toggleLayer())
 
@@ -265,6 +275,7 @@ class PgGameOptions extends BaseElement {
     this.watch(
       (s) => s.ui.gameOptionsOpen,
       (open) => {
+        if (open) this.#optionsAtOpen = store.state.options
         layer.open = open
         trigger.toggleAttribute('active', open)
       }
@@ -280,22 +291,31 @@ class PgGameOptions extends BaseElement {
   }
 
   #toggleLayer() {
+    if (this.#saving) return
     if (!store.state.ui.gameOptionsOpen) {
       store.update('ui', { gameOptionsOpen: true })
       return
     }
-    if (!this.#needsReset) {
+    const imageChanged = Object.keys(IMAGE_OPTIONS).some(
+      (option) => store.state.options[option] !== this.#optionsAtOpen[option]
+    )
+    if (!this.#needsReset && !imageChanged) {
       store.update('ui', { gameOptionsOpen: false })
       return
     }
     // Show "saving…", start a new round with the new options, then close.
-    const content = this.$('.layer')
-    content.classList.add('resetting')
-    game.quickReset()
+    const layer = this.$('.layer')
+    const controls = this.$('.content')
+    this.#saving = true
+    layer.classList.add('resetting')
+    controls.inert = true
+    game.quickReset({ avoidCurrent: imageChanged })
     this.#needsReset = false
     this.later(() => {
+      layer.classList.remove('resetting')
+      controls.inert = false
+      this.#saving = false
       store.update('ui', { gameOptionsOpen: false })
-      this.later(() => content.classList.remove('resetting'), LAYER_TRANSITION_MS)
     }, LAYER_TRANSITION_MS)
   }
 }

@@ -6,40 +6,31 @@ import { unlockAudio } from '../core/audio.js'
 /** Welcome notice shown on every start. Its click doubles as the audio-unlock gesture. */
 class PgNotice extends BaseElement {
   static template = html`
-    <div class="backdrop">
-      <div class="modal" role="dialog" aria-modal="true">
-        <span data-i18n="App.optionsNotice"></span>
-        <button type="button" data-i18n="App.optionsNoticeAccept"></button>
-      </div>
-    </div>
+    <dialog class="modal" aria-labelledby="notice-text">
+      <span id="notice-text" data-i18n="App.optionsNotice"></span>
+      <button type="button" data-i18n="App.optionsNoticeAccept" autofocus></button>
+    </dialog>
   `
 
   static styles = [
     css`
-      .backdrop {
-        z-index: 6;
-        position: fixed;
-        inset: 0;
-      }
-
       .modal {
         padding: 15px;
         border: 3px solid var(--theme-color);
         border-radius: 15px;
         font-size: 14px;
         color: var(--theme-color);
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
         background-color: var(--contrast-color);
-        max-width: 400px;
         width: max-content;
         max-width: min(400px, calc(100vw - 30px));
 
         @media (min-width: 720px) {
           font-size: 20px;
         }
+      }
+
+      .modal::backdrop {
+        background: transparent;
       }
 
       button {
@@ -62,20 +53,31 @@ class PgNotice extends BaseElement {
         &:hover {
           transform: scale(1.1);
         }
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
       }
     `
   ]
 
   connected() {
-    // The whole backdrop closes the notice, like before.
-    this.listen(this.$('.backdrop'), 'click', () => {
+    const dialog = this.$('dialog')
+    const dismiss = () => {
       unlockAudio()
       store.update('ui', { noticeOpen: false })
+    }
+    this.listen(dialog, 'click', dismiss)
+    this.listen(dialog, 'cancel', (event) => {
+      event.preventDefault()
+      dismiss()
     })
     this.watch(
       (s) => s.ui.noticeOpen,
       (open) => {
-        this.hidden = !open
+        if (open) dialog.showModal()
+        else dialog.close()
       }
     )
   }

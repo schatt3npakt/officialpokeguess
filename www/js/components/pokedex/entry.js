@@ -110,7 +110,7 @@ export const entryStyles = css`
 /**
  * Builds one Pokédex list entry.
  * @param {number} id
- * @param {{timeStamp:number, isPerfect:boolean}|undefined} caught
+ * @param {{timeStamp:number|null, isPerfect:boolean}|undefined} caught
  * @param {string} lang
  */
 export function createEntry(id, caught, lang) {
@@ -149,7 +149,7 @@ export function createEntry(id, caught, lang) {
 
   const bottom = document.createElement('span')
   bottom.className = 'bottom'
-  if (caught) {
+  if (caught?.timeStamp != null) {
     const when = document.createElement('span')
     when.append(
       t('Pokedex.lastCaught', lang),

@@ -5,7 +5,7 @@
 import { GENS, genOf } from './gens.js'
 
 /** Characters that are shown from the start and never need to be guessed. */
-const IGNORED = /[0-9' :.,♂♀-]/
+const IGNORED = /[0-9'’ :.,♂♀-]/
 
 /** Accented characters that count as a hit for their base letter. */
 const FOLDS = {
@@ -34,6 +34,9 @@ export function letterIndexes(chars, key) {
   return result
 }
 
+export const allMatchesRevealed = (round, matches) =>
+  matches.length > 0 && matches.every((i) => round.revealed[i])
+
 /** Max wrong guesses / hints depend on rarity; "one guess only" overrides wrong guesses. */
 export function limitsFor(special, { oneGuessOnly = false } = {}) {
   let limits
@@ -54,9 +57,10 @@ export function randomInt(min, max, rng = Math.random) {
 /**
  * Picks a random Pokémon: first a random active generation, then a random Pokémon in it.
  * With `excludeCaught`, only generations that still have uncaught Pokémon are considered.
+ * Avoids `avoidId` when another Pokémon is available.
  * @returns {{id: number, alreadyCaught: boolean} | null} null when nothing is available
  */
-export function pickPokemon({ activeGens, excludeCaught, caughtIds, rng = Math.random }) {
+export function pickPokemon({ activeGens, excludeCaught, caughtIds, avoidId, rng = Math.random }) {
   const caught = new Set(caughtIds)
   const pools = GENS.filter((g) => activeGens.includes(g.id))
     .map((g) => {
@@ -69,7 +73,12 @@ export function pickPokemon({ activeGens, excludeCaught, caughtIds, rng = Math.r
     .filter((ids) => ids.length > 0)
 
   if (pools.length === 0) return null
-  const pool = pools[randomInt(0, pools.length - 1, rng)]
+  const alternatives =
+    avoidId == null
+      ? pools
+      : pools.map((pool) => pool.filter((id) => id !== avoidId)).filter((pool) => pool.length)
+  const eligible = alternatives.length ? alternatives : pools
+  const pool = eligible[randomInt(0, eligible.length - 1, rng)]
   const id = pool[randomInt(0, pool.length - 1, rng)]
   return { id, alreadyCaught: caught.has(id) }
 }
@@ -111,9 +120,10 @@ export const hintsLeft = (round) => Math.max(0, round.maxHints - round.hintsUsed
  */
 export function applyGuess(round, key, { infiniteGuesses = false } = {}) {
   if (round.phase !== 'playing') return { round, result: 'ignored' }
+  const hits = letterIndexes(round.tiles, key)
+  if (allMatchesRevealed(round, hits)) return { round, result: 'ignored' }
   if (round.guessed.includes(key)) return { round, result: 'duplicate' }
 
-  const hits = letterIndexes(round.tiles, key)
   const revealed = round.revealed.slice()
   for (const i of hits) revealed[i] = true
 

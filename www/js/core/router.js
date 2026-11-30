@@ -1,8 +1,7 @@
 import { store } from './state.js'
 
 /**
- * Hash router. Uses the same URLs as the previous vue-router hash mode
- * (#/, #/player, #/pokedex, #/gamemodes), which works on any static host.
+ * Hash router. Preserves the previous vue-router URLs and works on any static host.
  * Views are loaded lazily via dynamic import().
  */
 export const ROUTES = Object.freeze([
@@ -19,6 +18,13 @@ export const ROUTES = Object.freeze([
     label: 'Menu.r1',
     icon: 'playerData',
     load: () => import('../components/player/pg-player-view.js')
+  },
+  {
+    path: '/badges',
+    tag: 'pg-badges',
+    label: 'Badges.title',
+    icon: 'badges',
+    load: () => import('../components/pg-badges.js')
   },
   {
     path: '/pokedex',

@@ -1,9 +1,9 @@
 import { BaseElement, define } from '../../core/base-element.js'
 import { css, html } from '../../core/css.js'
-import { anyLayerOpen, store } from '../../core/state.js'
+import { canPlayRound, store } from '../../core/state.js'
 import { play } from '../../core/audio.js'
 import { game } from '../../game/round.js'
-import { letterIndexes } from '../../game/rules.js'
+import { allMatchesRevealed, letterIndexes } from '../../game/rules.js'
 
 export const KEYBOARDS = Object.freeze({
   alphabetical: ['abcdefghij', 'klmnopqrs', 'tuvwxyz'],
@@ -12,26 +12,17 @@ export const KEYBOARDS = Object.freeze({
 })
 
 export const layoutFor = (alphabetical, language) =>
-  alphabetical ? 'alphabetical' : language === 'en' ? 'qwerty' : 'qwertz'
+  alphabetical ? 'alphabetical' : language === 'en' || language === 'it' ? 'qwerty' : 'qwertz'
 
 /** On-screen keyboard; also handles the physical keyboard while the guess view is shown. */
 class PgKeyboard extends BaseElement {
-  static template = html`<div class="keyboard" role="group" aria-label="Keyboard"></div>`
+  static template = html`<div class="keyboard" role="group" data-i18n-aria-label="Guess.keyboard"></div>`
 
   static styles = [
     css`
       :host {
         display: block;
-        margin-top: 20px;
         width: 100%;
-
-        @media (max-width: 720px) and (orientation: landscape) {
-          bottom: 50px;
-          left: 50%;
-          position: fixed;
-          transform: translateX(-50%);
-          margin: unset;
-        }
       }
 
       .row {
@@ -41,7 +32,7 @@ class PgKeyboard extends BaseElement {
         gap: 10px;
         margin-bottom: 10px;
 
-        @media (max-width: 720px) and (orientation: landscape) {
+        @media (orientation: landscape) and (max-height: 500px) {
           gap: 8px;
         }
       }
@@ -55,6 +46,7 @@ class PgKeyboard extends BaseElement {
         font-size: 10px;
         color: var(--contrast-color);
         border: none;
+        box-shadow: 0 0 0 1px var(--contrast-color);
         padding: 0;
         width: 22px;
         height: 28px;
@@ -75,17 +67,22 @@ class PgKeyboard extends BaseElement {
           height: 40px;
         }
 
-        @media (max-width: 720px) and (orientation: landscape) {
+        @media (orientation: landscape) and (max-height: 500px) {
           height: 26px;
           width: 26px;
+          font-size: 14px;
         }
 
         &:not(:disabled):hover {
           transform: scale(1.1);
         }
 
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 2px;
+        }
+
         &:disabled {
-          pointer-events: none;
           cursor: not-allowed;
           transform: scale(0.9);
           opacity: 0.5;
@@ -120,7 +117,7 @@ class PgKeyboard extends BaseElement {
       }
     )
     this.watch(
-      (s) => s.round,
+      (s) => [s.round, canPlayRound(s)],
       () => this.#update()
     )
   }
@@ -146,19 +143,24 @@ class PgKeyboard extends BaseElement {
 
   #update() {
     const round = store.state.round
-    const playing = round?.phase === 'playing'
+    const playing = canPlayRound(store.state)
     for (const [letter, key] of this.#keys) {
+      const hits = round ? letterIndexes(round.tiles, letter) : []
       const guessed = round?.guessed.includes(letter) ?? false
-      key.disabled = !playing || guessed
-      key.classList.toggle('false', guessed && letterIndexes(round.tiles, letter).length === 0)
+      key.disabled = !playing || guessed || allMatchesRevealed(round, hits)
+      key.classList.toggle('false', guessed && hits.length === 0)
     }
   }
 
   #onKeydown(event) {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
-    if (anyLayerOpen(store.state)) return
+    if (event.defaultPrevented || event.isComposing) return
     const target = event.composedPath()[0]
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
+    if (
+      target instanceof HTMLElement &&
+      (target.matches('input, textarea, select') || target.isContentEditable)
+    )
+      return
     const letter = event.key?.toLowerCase()
     const key = this.#keys.get(letter)
     if (!key || key.disabled) return

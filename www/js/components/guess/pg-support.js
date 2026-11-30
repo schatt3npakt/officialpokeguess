@@ -8,7 +8,7 @@ import '../pg-layer-trigger.js'
 /** Support / imprint layer (heart, top right). */
 class PgSupport extends BaseElement {
   static template = html`
-    <pg-layer-trigger class="bubble">${icons.heart}</pg-layer-trigger>
+    <pg-layer-trigger class="bubble" data-i18n-label="Guess.supportTitle">${icons.heart}</pg-layer-trigger>
 
     <pg-layer direction="ttb">
       <div class="content">
@@ -50,6 +50,11 @@ class PgSupport extends BaseElement {
 
       a {
         color: var(--theme-color);
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
       }
     `
   ]
@@ -57,6 +62,7 @@ class PgSupport extends BaseElement {
   connected() {
     const trigger = this.$('.bubble')
     const layer = this.$('pg-layer')
+    layer.trigger = trigger
     this.listen(trigger, 'click', () => store.update('ui', (ui) => ({ ...ui, supportOpen: !ui.supportOpen })))
     this.watch(
       (s) => s.ui.supportOpen,

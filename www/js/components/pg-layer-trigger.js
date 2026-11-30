@@ -9,7 +9,7 @@ import { icons } from './icons.js'
  * position it with plain CSS on the tag (e.g. `pg-layer-trigger.options { left: 15px }`).
  */
 class PgLayerTrigger extends BaseElement {
-  static observedAttributes = ['active']
+  static observedAttributes = ['active', 'hidden-away', 'label']
 
   static template = html`
     <button type="button">
@@ -47,6 +47,7 @@ class PgLayerTrigger extends BaseElement {
 
       :host([hidden-away]) {
         transform: scale(0);
+        pointer-events: none;
       }
 
       button {
@@ -60,6 +61,11 @@ class PgLayerTrigger extends BaseElement {
         width: 100%;
         position: relative;
         box-sizing: border-box;
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
       }
 
       .icon,
@@ -99,8 +105,16 @@ class PgLayerTrigger extends BaseElement {
     if (this.isConnected) this.update()
   }
 
+  focus(options) {
+    this.$('button').focus(options)
+  }
+
   update() {
-    this.$('button').setAttribute('aria-expanded', String(this.hasAttribute('active')))
+    const button = this.$('button')
+    button.disabled = this.hasAttribute('hidden-away')
+    button.setAttribute('aria-expanded', String(this.hasAttribute('active')))
+    if (this.hasAttribute('label')) button.setAttribute('aria-label', this.getAttribute('label'))
+    else button.removeAttribute('aria-label')
   }
 }
 

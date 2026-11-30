@@ -4,6 +4,23 @@ A fan-made Pokémon guessing game (hangman-style), built with standard browser t
 Custom Elements with Shadow DOM, native ES modules and native CSS. There is **no build step and no
 runtime dependency**. Everything the browser loads lives in [`www/`](www/).
 
+## Release notes
+
+### v2.1
+
+- **Rounds.** Guesses, hints, and Skip wait for the round artwork to decode or for its fallback to appear. Rounds with artwork disabled are playable immediately. Timer Mode gives players the full 20 seconds, pauses away from the guess view, and records a timeout once.
+- **Guessing and feedback.** Fully revealed letters are blocked, while letters with hidden occurrences are still guessable. A flee reveal shows the full artwork even in partial-image mode. Artwork placement and control contrast work across orientations and themes. Skip is localized, and the catch streak appears below it. Skipping preserves the streak, while fleeing and timing out reset it.
+- **Image settings.** Changing any Pokémon image setting starts a new round when you close Game options. The picker selects a different species when one is available.
+- **Player progress.** A confirmation dialog protects saved progress and returns focus to the reset button. Recatches update the species’ latest catch while preserving lifetime totals and its perfect-catch marker. Legacy saves migrate automatically. A first-run tutorial is available again from Options.
+- **Favorites and appearance.** Choose a caught Pokémon in a searchable Options picker to display its theme-tinted silhouette in the background. The selection persists across reloads and clears when the player removes it or deletes their progress. Hover scaling affects labels while keeping control hit targets stable.
+- **Pokédex and languages.** Caught species show a localized category, height, and weight. Generation accordions animate with reduced-motion support and stable scrollbar spacing. The Pokédex and in-game Options show localized region names alongside generation numbers. Italian covers the interface, Pokémon names, search, and catch dates.
+- **Keyboard and fullscreen.** Menus support Enter, Space, and Escape, restore focus to the opener, and suspend guessing shortcuts while active. Options can enter and exit fullscreen where available and tracks browser-driven exits.
+- **Badges.** The Badges screen in the main menu tracks five Kanto collections offline. Newly earned badges shimmer once and respect reduced motion. Existing saves restore badge progress on reload.
+- **Variant evaluation.** A test-only Rattata artwork swap verified round selection, catch history, legacy saves, and Pokédex identity. The design uses alternate artwork for shinies and distinct artwork and type hints for Alolan encounters. Both share the species’ localized answer, Pokédex entry, and catch record. The asset audit counted 1,008 species images, 997 icons, and 889 cries. Playable variants need matching artwork.
+- **Development.** The Node version is pinned in [`.nvmrc`](.nvmrc). Playwright covers mobile, tablet, and desktop flows and captures the guess screen, Options, and Pokédex.
+
+The [roadmap](pokemonNotes.md#deferred-work) records the follow-up work.
+
 ## Deploying
 
 Upload the contents of `www/` to any static web host (a sub-path such as `/games/pokeguess/` also
@@ -16,6 +33,13 @@ npm run sw
 ```
 
 Commit the regenerated `www/precache-manifest.js` together with your changes.
+
+### GitHub Pages
+
+Set **Settings → Pages → Source** to **GitHub Actions** once. The [Pages workflow](.github/workflows/pages.yml)
+runs the unit tests, regenerates the service-worker manifest, and publishes `www/` on pushes to
+`main`. You can also run **Deploy to GitHub Pages** from the Actions tab with `main` selected.
+[GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## Development
 
@@ -49,14 +73,14 @@ visual review. To regenerate just those captures, run `npm run test:e2e -- --gre
 www/
   index.html, manifest.webmanifest, service-worker.js, precache-manifest.js (generated)
   css/tokens.css          fonts, colour tokens, document styles
-  data/                   pokemon.json, legendary/mythical.json, gameModes.json, i18n.json (en/de/fr)
+  data/                   Pokémon names and types, species profiles, game modes and i18n (en/de/fr/it)
   assets/                 fonts, icons, sfx, pokemon/{id}.webp, pokemon/icons/{id}.webp, pokemon/sounds/{id}.mp3
   js/
     main.js               boot: restore state, load data, render <pg-app>, register service worker
     core/                 store, persistence, router, i18n, audio, theme, BaseElement
     game/                 pure rules (rules.js, player.js, options.js, gens.js) + round controller (round.js)
     components/           <pg-*> custom elements, one per file
-tools/                    dev server, service-worker manifest generator, image conversion
+tools/                    dev server, service-worker manifest generator, artwork and Pokédex imports
 test/                     node:test suites and Playwright tests (e2e/)
 ```
 
@@ -72,15 +96,28 @@ How the code fits together:
   cleaned up automatically. Text is translated through `data-i18n="Namespace.key"` attributes.
 - **Theming** is done with CSS custom properties on `:root` (`js/core/theme.js`), which inherit into
   every shadow root.
-- **Saved progress** uses the same localStorage keys and formats as the previous Vue version
-  (`js/core/persist.js`), so existing players keep their data.
+- **Saved progress** is stored locally. The persistence layer (`js/core/persist.js`) upgrades legacy
+  catch lists to one record per species and preserves lifetime totals and perfect-catch markers.
+  The original catch lists remain as a migration backup until the player deletes their progress.
 
 ### Adding a generation
 
-1. Append it to `GENS` in `www/js/game/gens.js`.
+1. Append it to `GENS` in `www/js/game/gens.js` and add its labels to `Generations` in `www/data/i18n.json`.
 2. Add the Pokémon to `www/data/pokemon.json`. Add any legendary/mythical IDs to
    `legendary.json`/`mythical.json`.
 3. Put the artwork and icons as PNG into `www/assets/pokemon/` and `www/assets/pokemon/icons/`, then run
    `npm run images`.
 4. Add the generation to the game modes in `www/data/gameModes.json` where appropriate.
-5. Run `npm test` (it checks names, types and artwork for every Pokémon), then `npm run sw`.
+5. Run `python3 tools/import-pokedex.py` to add Italian names, species profiles, and descriptions,
+   then run `npm test` and `npm run sw`.
+
+### Pokédex data
+
+The Pokédex profiles use localized species categories from `pokemon_species_names.csv` and the
+default form's height and weight from `pokemon.csv`. The importer also reads Italian names from
+`pokemon_species_names.csv`. For each species it selects the earliest available official Pokédex
+entry by release order in the pinned snapshot. Simultaneous versions are resolved by version ID.
+The initial Japanese releases are absent from the flavor-text data, so Kanto entries use Pokémon Red.
+The Pokédex displays the localized source game and uses its English text when a translation is
+unavailable in that same version. The data loads on demand and ships with the app for offline use.
+[PokéAPI CSV snapshot](https://github.com/PokeAPI/pokeapi/tree/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv)

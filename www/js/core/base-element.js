@@ -23,7 +23,7 @@ function templateFor(ctor) {
  *   listeners and `later(fn, ms)` schedules timeouts. All of them are cleaned up
  *   automatically when the element is disconnected.
  * - Elements with `data-i18n="Ns.key"` get their text translated and kept in sync with the
- *   language setting (`data-i18n-placeholder` / `data-i18n-label` for attributes).
+ *   language setting (`data-i18n-placeholder`, `data-i18n-label`, `data-i18n-aria-label` for attributes).
  *
  * Subclasses implement `connected()` / `disconnected()` instead of the native callbacks.
  */
@@ -96,6 +96,9 @@ export class BaseElement extends HTMLElement {
     }
     for (const el of this.shadowRoot.querySelectorAll('[data-i18n-label]')) {
       el.setAttribute('label', t(el.dataset.i18nLabel))
+    }
+    for (const el of this.shadowRoot.querySelectorAll('[data-i18n-aria-label]')) {
+      el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel))
     }
   }
 }

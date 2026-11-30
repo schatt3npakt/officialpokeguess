@@ -1,11 +1,17 @@
 import { BaseElement, define } from '../../core/base-element.js'
 import { css, html } from '../../core/css.js'
 import { store } from '../../core/state.js'
-import { t } from '../../core/i18n.js'
+import { LANGUAGES, normalizeSearch, t } from '../../core/i18n.js'
 import { pokemonImage } from '../../core/paths.js'
 import { GENS, idsOfGen } from '../../game/gens.js'
-import { formatDate, formatNumber, getName, getTypes } from '../../game/pokedex-data.js'
-import { catchSummary } from '../../game/player.js'
+import {
+  formatDate,
+  formatNumber,
+  getName,
+  getSpecies,
+  getTypes,
+  loadSpeciesDescriptions
+} from '../../game/pokedex-data.js'
 import { icons } from '../icons.js'
 import { TYPE_COLORS, createEntry, entryStyles } from './entry.js'
 import '../pg-collapsible.js'
@@ -31,9 +37,33 @@ class PgPokedexView extends BaseElement {
           </div>
           <div class="types"></div>
         </div>
+        <section class="species-entry" aria-labelledby="species-title" hidden>
+          <h2 id="species-title" data-i18n="Pokedex.speciesEntry"></h2>
+          <dl>
+            <div>
+              <dt data-i18n="Pokedex.category"></dt>
+              <dd class="category"></dd>
+            </div>
+            <div>
+              <dt data-i18n="Pokedex.height"></dt>
+              <dd class="height"></dd>
+            </div>
+            <div>
+              <dt data-i18n="Pokedex.weight"></dt>
+              <dd class="weight"></dd>
+            </div>
+            <div class="source-game" hidden>
+              <dt data-i18n="Pokedex.sourceGame"></dt>
+              <dd></dd>
+            </div>
+          </dl>
+          <p class="description" hidden></p>
+        </section>
       </div>
 
-      <pg-layer-trigger class="search-bubble">${icons.magnifier}</pg-layer-trigger>
+      <pg-layer-trigger class="search-bubble" data-i18n-label="Pokedex.searchToggle"
+        >${icons.magnifier}</pg-layer-trigger
+      >
 
       <pg-layer class="search-layer" direction="ltr" mobile-only>
         <div class="list">
@@ -45,13 +75,16 @@ class PgPokedexView extends BaseElement {
                 type="search"
                 enterkeyhint="search"
                 data-i18n-placeholder="Pokedex.placeholder"
+                data-i18n-aria-label="Pokedex.search"
               />
-              <button type="button" class="reset-button" aria-label="Reset">x</button>
+              <button type="button" class="reset-button" data-i18n-aria-label="Pokedex.resetSearch" hidden>
+                ×
+              </button>
               <button type="submit" class="search-button" data-i18n="Pokedex.search"></button>
             </form>
           </div>
           <div class="list-inner">
-            ${GENS.map((g) => `<pg-collapsible show-on-desktop heading="Gen ${g.id}" data-gen="${g.id}"></pg-collapsible>`).join('')}
+            ${GENS.map((g) => `<pg-collapsible show-on-desktop data-gen="${g.id}"></pg-collapsible>`).join('')}
           </div>
         </div>
       </pg-layer>
@@ -64,6 +97,7 @@ class PgPokedexView extends BaseElement {
       :host {
         display: block;
         overflow: auto;
+        scrollbar-gutter: stable;
       }
 
       .pokedex {
@@ -71,7 +105,7 @@ class PgPokedexView extends BaseElement {
 
         @media (min-width: 720px) {
           display: grid;
-          grid-template-columns: 4fr 3fr;
+          grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
         }
       }
 
@@ -120,6 +154,39 @@ class PgPokedexView extends BaseElement {
         }
       }
 
+      .species-entry {
+        border-top: 1px solid var(--theme-color);
+        padding-block: 12px;
+        margin-top: 16px;
+
+        h2 {
+          font-size: 1rem;
+          margin: 0 0 8px;
+        }
+
+        dl {
+          margin: 0;
+        }
+
+        dl > div {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+          gap: 12px;
+          padding-block: 4px;
+        }
+
+        dd {
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .description {
+          margin-block: 12px 0;
+          line-height: 1.5;
+          overflow-wrap: anywhere;
+        }
+      }
+
       .pokeimage {
         display: block;
         margin: auto;
@@ -132,9 +199,7 @@ class PgPokedexView extends BaseElement {
           drop-shadow(0 1px 0 var(--theme-color)) drop-shadow(0 -1px 0 var(--theme-color));
 
         @media (min-width: 720px) {
-          height: 300px;
-          width: 300px;
-          max-width: none;
+          max-width: 300px;
           padding: 10px;
         }
 
@@ -150,12 +215,18 @@ class PgPokedexView extends BaseElement {
       }
 
       .searchbar-container {
-        display: flex;
-        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
         margin: 0;
+
+        :focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
       }
 
       .searchbar {
+        grid-area: 1 / 1;
         font-size: 14px;
         border: 2px solid var(--theme-color);
         border-radius: 10px 0 0 10px;
@@ -163,6 +234,7 @@ class PgPokedexView extends BaseElement {
         color: var(--theme-color);
         height: 50px;
         width: 100%;
+        min-width: 0;
         padding: 0 40px 0 15px;
         appearance: none;
 
@@ -177,6 +249,7 @@ class PgPokedexView extends BaseElement {
       }
 
       .search-button {
+        grid-area: 1 / 2;
         font-size: 14px;
         background-color: var(--theme-color);
         border-radius: 0 10px 10px 0;
@@ -187,28 +260,32 @@ class PgPokedexView extends BaseElement {
       }
 
       .reset-button {
-        position: absolute;
-        right: 90px;
-        top: 50%;
-        transform: translateY(-50%) scale(0);
+        grid-area: 1 / 1;
+        place-self: center end;
+        z-index: 1;
+        margin-inline-end: 8px;
         background-color: transparent;
         border: none;
         color: var(--theme-color);
         font-size: 25px;
-        transition: transform 0.25s ease-in-out;
         cursor: pointer;
+      }
 
-        &.show {
-          transform: translateY(-50%) scale(1);
+      @media (width < 720px) {
+        .search-layer::part(inner) {
+          scrollbar-gutter: stable;
         }
       }
 
       .list-inner {
+        /* Keep sticky generation headers beneath the app's overlays. */
+        isolation: isolate;
         color: var(--theme-color);
         width: 100%;
         padding-right: 5px;
         max-height: calc(100vh - 200px);
         overflow: auto;
+        scrollbar-gutter: stable;
 
         @media (min-width: 720px) {
           margin-top: 20px;
@@ -221,13 +298,17 @@ class PgPokedexView extends BaseElement {
   #activeId = 1
   #query = ''
   #findUncaught = false
-  #summary = new Map()
+  #records = {}
+  #descriptions = {}
+  #closeSearchTimer = null
 
   connected() {
     const layer = this.$('pg-layer')
     const trigger = this.$('.search-bubble')
     const input = this.$('.searchbar')
+    const clear = this.$('.reset-button')
     const toggle = this.$('.find-uncaught')
+    layer.trigger = trigger
 
     this.listen(trigger, 'click', () => this.#setLayerOpen(!layer.open))
 
@@ -236,13 +317,12 @@ class PgPokedexView extends BaseElement {
       this.#search(input.value)
     })
     this.listen(input, 'change', () => this.#search(input.value))
-    this.listen(input, 'input', () =>
-      this.$('.reset-button').classList.toggle('show', input.value.length > 0)
-    )
-    this.listen(this.$('.reset-button'), 'click', () => {
+    this.listen(input, 'input', () => (clear.hidden = input.value.length === 0))
+    this.listen(clear, 'click', () => {
       input.value = ''
-      this.$('.reset-button').classList.remove('show')
+      clear.hidden = true
       this.#search('')
+      input.focus()
     })
     this.listen(toggle, 'click', () => {
       this.#findUncaught = !this.#findUncaught
@@ -254,30 +334,47 @@ class PgPokedexView extends BaseElement {
       const entry = event.target.closest('.entry')
       if (!entry) return
       this.#select(Number(entry.dataset.id))
-      if (layer.open) this.later(() => this.#setLayerOpen(false), 500)
+      if (layer.open) {
+        clearTimeout(this.#closeSearchTimer)
+        this.#closeSearchTimer = this.later(() => this.#setLayerOpen(false), 500)
+      }
     })
 
     this.watch(
-      (s) => [s.player, s.settings.language],
-      ([player, lang]) => {
-        this.#summary = catchSummary(player)
+      (s) => [s.player.catches.records, s.settings.language],
+      ([records, lang]) => {
+        this.#records = records
         this.#renderList(lang)
         this.#renderDetail()
       }
     )
+    const signal = this.signal
+    loadSpeciesDescriptions().then((descriptions) => {
+      if (signal.aborted) return
+      this.#descriptions = descriptions
+      this.#renderDetail()
+    })
   }
 
   #setLayerOpen(open) {
+    clearTimeout(this.#closeSearchTimer)
     this.$('pg-layer').open = open
     this.$('.search-bubble').toggleAttribute('active', open)
+  }
+
+  translate() {
+    super.translate()
+    for (const section of this.$$('pg-collapsible[data-gen]')) {
+      section.setAttribute('heading', t(`Generations.${section.dataset.gen}`))
+    }
   }
 
   #renderList(lang) {
     for (const section of this.$$('pg-collapsible[data-gen]')) {
       const fragment = document.createDocumentFragment()
       for (const id of idsOfGen(Number(section.dataset.gen))) {
-        const entry = createEntry(id, this.#summary.get(id), lang)
-        entry.dataset.title = getName(id, lang).toLowerCase()
+        const entry = createEntry(id, this.#records[id], lang)
+        entry.dataset.title = normalizeSearch(getName(id, lang))
         entry.classList.toggle('active', id === this.#activeId)
         fragment.append(entry)
       }
@@ -287,8 +384,9 @@ class PgPokedexView extends BaseElement {
   }
 
   #search(query) {
-    this.#query = query.trim().toLowerCase()
+    this.#query = normalizeSearch(query)
     this.#applyFilter(true)
+    this.$('.list-inner').scrollTop = 0
   }
 
   /** Filters the in-memory list; short queries show everything collapsed (as before). */
@@ -318,13 +416,24 @@ class PgPokedexView extends BaseElement {
   #renderDetail() {
     const id = this.#activeId
     const lang = store.state.settings.language
-    const caught = this.#summary.get(id)
+    const caught = this.#records[id]
     this.$('.detail').classList.toggle('caught', Boolean(caught))
     this.$('.pokeimage').src = pokemonImage(id)
     this.$('.number').textContent = `#${formatNumber(id)}`
     this.$('.name').textContent = caught ? getName(id, lang) : '???'
-    this.$('.caught-at').hidden = !caught
-    this.$('.time').textContent = caught ? formatDate(caught.timeStamp, lang) : ''
+    const timestamp = caught?.timeStamp
+    this.$('.caught-at').hidden = timestamp == null
+    this.$('.time').textContent = timestamp == null ? '' : formatDate(timestamp, lang)
+    this.#renderSpecies(caught ? getSpecies(id) : null, lang)
+    const entry = caught ? this.#descriptions?.entries?.[id] : null
+    const textLanguage = entry?.text[lang] ? lang : 'en'
+    const description = this.$('.description')
+    description.textContent = entry?.text[textLanguage] ?? ''
+    description.hidden = !description.textContent
+    description.lang = description.hidden ? '' : textLanguage
+    const source = this.$('.source-game')
+    source.hidden = description.hidden
+    source.querySelector('dd').textContent = entry ? this.#descriptions.games[entry.game][lang] : ''
     this.$('.types').replaceChildren(
       ...(caught ? getTypes(id) : []).map((type) => {
         const span = document.createElement('span')
@@ -335,6 +444,15 @@ class PgPokedexView extends BaseElement {
         return wrap
       })
     )
+  }
+
+  #renderSpecies(species, lang) {
+    this.$('.species-entry').hidden = !species
+    const locale = LANGUAGES.includes(lang) ? lang : 'en'
+    const unit = (value, unit) => value.toLocaleString(locale, { style: 'unit', unit })
+    this.$('.category').textContent = species ? (species.category[locale] ?? species.category.en) : ''
+    this.$('.height').textContent = species ? unit(species.height, 'meter') : ''
+    this.$('.weight').textContent = species ? unit(species.weight, 'kilogram') : ''
   }
 }
 

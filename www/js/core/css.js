@@ -47,3 +47,40 @@ export const baseStyles = css`
     color: var(--contrast-color);
   }
 `
+
+export const modalStyles = css`
+  dialog {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    padding: clamp(1rem, 5vw, 1.5rem);
+    border: 2px solid var(--theme-color);
+    border-radius: 1rem;
+    background: var(--contrast-color);
+    color: var(--theme-color);
+    box-shadow: 0 10px 32px rgb(0 0 0 / 0.25);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  dialog h2 {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin: 0;
+  }
+
+  dialog button {
+    border: 1px solid var(--theme-color);
+    border-radius: 0.65rem;
+    background: var(--theme-color);
+    color: var(--contrast-color);
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+  }
+
+  dialog button:focus-visible {
+    outline: 2px solid var(--theme-color);
+    outline-offset: 3px;
+  }
+`

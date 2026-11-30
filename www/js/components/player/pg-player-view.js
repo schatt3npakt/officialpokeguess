@@ -1,10 +1,11 @@
 import { BaseElement, define } from '../../core/base-element.js'
-import { css, html } from '../../core/css.js'
+import { css, html, modalStyles } from '../../core/css.js'
 import { store } from '../../core/state.js'
 import { t } from '../../core/i18n.js'
 import { emptyPlayer } from '../../core/persist.js'
 import { getName } from '../../game/pokedex-data.js'
 import { stats } from '../../game/player.js'
+import { game } from '../../game/round.js'
 import '../pg-collapsible.js'
 
 const ROWS = [
@@ -31,14 +32,19 @@ class PgPlayerView extends BaseElement {
 
       <button type="button" class="button reset" data-i18n="PlayerData.resetData"></button>
 
-      <div class="reset-notice" hidden>
-        <p data-i18n="PlayerData.resetDataQuestion"></p>
-        <button type="button" class="button confirm" data-i18n="PlayerData.reallyResetData"></button>
-      </div>
+      <dialog aria-labelledby="reset-title" aria-describedby="reset-description">
+        <h2 id="reset-title" data-i18n="PlayerData.resetData"></h2>
+        <p id="reset-description" data-i18n="PlayerData.resetDataQuestion"></p>
+        <form method="dialog">
+          <button class="cancel" value="cancel" data-i18n="PlayerData.cancelReset" autofocus></button>
+          <button class="confirm" value="delete" data-i18n="PlayerData.deleteProgress"></button>
+        </form>
+      </dialog>
     </div>
   `
 
   static styles = [
+    modalStyles,
     css`
       :host {
         display: block;
@@ -83,23 +89,36 @@ class PgPlayerView extends BaseElement {
         margin: 20px auto 0 auto;
       }
 
-      .reset-notice {
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+      }
+
+      .cancel {
+        background: transparent;
         color: var(--theme-color);
-        width: 100%;
-        max-width: 400px;
-        margin: auto;
-        padding-top: 20px;
+      }
+
+      .confirm {
+        background: #a1262d;
+        border-color: #a1262d;
+        color: white;
       }
     `
   ]
 
   connected() {
-    this.listen(this.$('.reset'), 'click', () => {
-      this.$('.reset-notice').hidden = false
-    })
-    this.listen(this.$('.confirm'), 'click', () => {
+    const trigger = this.$('.reset')
+    const dialog = this.$('dialog')
+    this.listen(trigger, 'click', () => dialog.showModal())
+    this.listen(dialog, 'close', () => trigger.focus())
+    this.listen(this.$('form'), 'submit', (event) => {
+      if (event.submitter?.value !== 'delete') return
       store.update('player', () => emptyPlayer())
-      this.$('.reset-notice').hidden = true
+      game.quickReset()
     })
     this.watch(
       (s) => [s.player, s.settings.language],

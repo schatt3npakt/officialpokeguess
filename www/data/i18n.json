@@ -3,22 +3,32 @@
     "update": {
       "en": "Update",
       "de": "Aktualisieren",
-      "fr": "Réactualiser"
+      "fr": "Réactualiser",
+      "it": "Aggiorna"
     },
     "updateAvailable": {
       "en": "An update is available!",
       "de": "Neue Inhalte sind verfügbar!",
-      "fr": "Une mise à jour est disponible!"
+      "fr": "Une mise à jour est disponible!",
+      "it": "È disponibile un aggiornamento!"
     },
     "optionsNotice": {
       "en": "Welcome to Pokeguess! If you want to customize your game, click the Cog-Icon in the bottom left. Or select a game mode from the menu!",
       "de": "Willkommen bei Pokeguess! Wenn du dein Spiel anpassen willst, klicke auf das Zahnrad unten links oder wähle einen Spielmodus im Hauptmenü!",
-      "fr": "Bienvenue sur Pokeguess ! Si vous souhaitez personnaliser votre jeu, cliquez sur l'icône Cog en bas à gauche. Ou sélectionnez un mode de jeu dans le menu !"
+      "fr": "Bienvenue sur Pokeguess ! Si vous souhaitez personnaliser votre jeu, cliquez sur l'icône Cog en bas à gauche. Ou sélectionnez un mode de jeu dans le menu !",
+      "it": "Benvenuto in PokéGuess! Usa l’ingranaggio in basso a sinistra per personalizzare il gioco, oppure scegli una modalità dal menu."
     },
     "optionsNoticeAccept": {
       "en": "Close",
       "de": "Schließen",
-      "fr": "Conclure"
+      "fr": "Conclure",
+      "it": "Chiudi"
+    },
+    "dayNight": {
+      "en": "Day / Night",
+      "de": "Tag / Nacht",
+      "fr": "Jour / Nuit",
+      "it": "Giorno / Notte"
     }
   },
   "GameModes": {
@@ -26,574 +36,997 @@
       "title": {
         "en": "Casual",
         "de": "Casual",
-        "fr": "Casual"
+        "fr": "Casual",
+        "it": "Partita libera"
       },
       "description": {
         "en": "Unlimited time, unlimited tries. Just sit back and relax!",
         "de": "Unbegrenzte Zeit, unbegrenzte Versuche. Lehn dich zurück und schnapp' sie dir alle!",
-        "fr": "Unlimited time, unlimited tries. Just sit back and relax!"
+        "fr": "Unlimited time, unlimited tries. Just sit back and relax!",
+        "it": "Tempo e tentativi illimitati. Rilassati e catturali tutti!"
       }
     },
     "oneShotClassic": {
       "title": {
         "en": "One Shot Classic",
         "de": "One Shot Classic",
-        "fr": "One Shot Classic"
+        "fr": "One Shot Classic",
+        "it": "Colpo unico classico"
       },
       "description": {
         "en": "Only the original 151, one shot for every Pokémon. Can you do it?",
         "de": "Nur die originalen 151. Ein Versuch pro Pokémon. Schaffst du es?",
-        "fr": "Only the original 151, one shot for every Pokémon. Can you do it?"
+        "fr": "Only the original 151, one shot for every Pokémon. Can you do it?",
+        "it": "Solo i 151 Pokémon originali. Hai un tentativo per ciascuno. Ce la farai?"
       }
     },
     "oneShotAll": {
       "title": {
         "en": "One Shot",
         "de": "One Shot",
-        "fr": "One Shot"
+        "fr": "One Shot",
+        "it": "Colpo unico"
       },
       "description": {
         "en": "One shot for Pokémon from every gen.",
         "de": "Ein Versuch pro Pokémon aus allen Generationen.",
-        "fr": "One shot for Pokémon from every gen."
+        "fr": "One shot for Pokémon from every gen.",
+        "it": "Un solo tentativo per indovinare Pokémon di tutte le generazioni."
       }
     },
     "blind": {
       "title": {
         "en": "Blind mode",
         "de": "Blind mode",
-        "fr": "Blind mode"
+        "fr": "Blind mode",
+        "it": "Alla cieca"
       },
       "description": {
         "en": "Infinite guesses, but that's all you get. No image, no hints.",
         "de": "Endlose Versuche, aber das war's auch. Keine Hinweise, kein Bild.",
-        "fr": "Infinite guesses, but that's all you get. No image, no hints."
+        "fr": "Infinite guesses, but that's all you get. No image, no hints.",
+        "it": "Tentativi illimitati, senza immagini né indizi."
       }
     },
     "sound": {
       "title": {
         "en": "Cry Guess!",
         "de": "Cry Guess!",
-        "fr": "Cry Guess!"
+        "fr": "Cry Guess!",
+        "it": "Indovina il verso!"
       },
       "description": {
         "en": "Can you guess the Pokémon, just from its cry?",
         "de": "Kannst du ein Pokémon nur anhand seines Rufs erraten?",
-        "fr": "Can you guess the Pokémon, just from its cry?"
+        "fr": "Can you guess the Pokémon, just from its cry?",
+        "it": "Riesci a riconoscere il Pokémon solo dal suo verso?"
       }
     },
     "timerModeActive": {
       "title": {
         "en": "Timer Mode",
         "de": "Timer Mode",
-        "fr": "Timer Mode"
+        "fr": "Timer Mode",
+        "it": "A tempo"
       },
       "description": {
         "en": "The clock is running! Can you guess Pokémon fast enough?",
         "de": "Die Zeit läuft! Kannst du die Pokémon schnell genug erraten?",
-        "fr": "Can you guess the Pokémon, just from its cry?"
+        "fr": "Can you guess the Pokémon, just from its cry?",
+        "it": "Il tempo scorre! Riesci a indovinare il Pokémon prima che scada?"
       }
     }
   },
   "Guess": {
+    "skip": {
+      "en": "Skip",
+      "de": "Überspringen",
+      "fr": "Passer",
+      "it": "Salta"
+    },
+    "artworkUnavailable": {
+      "en": "Image unavailable",
+      "de": "Bild nicht verfügbar",
+      "fr": "Image indisponible",
+      "it": "Immagine non disponibile"
+    },
     "options": {
       "en": "Options",
       "de": "Optionen",
-      "fr": "Préférences"
+      "fr": "Préférences",
+      "it": "Opzioni"
     },
     "saving": {
       "en": "Saving",
       "de": "Speichert",
-      "fr": "Sauve"
+      "fr": "Sauve",
+      "it": "Salvataggio"
     },
     "hints": {
       "en": "Hints:",
       "de": "Hinweise:",
-      "fr": "Astuces"
+      "fr": "Astuces",
+      "it": "Indizi:"
     },
     "on": {
       "en": "On",
       "de": "Ein",
-      "fr": "On"
+      "fr": "On",
+      "it": "Sì"
     },
     "off": {
       "en": "Off",
       "de": "Aus",
-      "fr": "Off"
+      "fr": "Off",
+      "it": "No"
     },
     "playCry": {
       "en": "Play cry",
       "de": "Ruf abspielen",
-      "fr": "Jouer à l'appel"
+      "fr": "Jouer à l'appel",
+      "it": "Ascolta il verso"
     },
     "reloadHint": {
       "en": "Changing this option loads a new Pokémon.",
       "de": "Das Ändern dieser Einstellung lädt ein neues Pokémon.",
-      "fr": "Changer cette option charge un nouveau Pokémon."
+      "fr": "Changer cette option charge un nouveau Pokémon.",
+      "it": "Se cambi questa opzione, apparirà un nuovo Pokémon."
     },
     "legendary": {
       "en": "Legendary",
       "de": "Legendär",
-      "fr": "Légendaire"
+      "fr": "Légendaire",
+      "it": "Leggendario"
     },
     "mythical": {
       "en": "Mythical",
       "de": "Mysteriös",
-      "fr": "Fabuleux"
+      "fr": "Fabuleux",
+      "it": "Misterioso"
     },
     "pokemonGenerations": {
       "en": "Pokémon generations",
       "de": "Pokémon-Generationen",
-      "fr": "Générations Pokémon"
+      "fr": "Générations Pokémon",
+      "it": "Generazioni Pokémon"
     },
     "generationNotice": {
       "en": "Currently, generations 1-8 are available",
       "de": "Aktuell werden die Generationen 1-8 unterstützt.",
-      "fr": "Actuellement, les générations 1 à 8 sont disponibles."
+      "fr": "Actuellement, les générations 1 à 8 sont disponibles.",
+      "it": "Al momento sono disponibili le generazioni dalla 1 alla 9."
     },
     "imageOptions": {
       "en": "Pokémon image options",
       "de": "Pokémon-Bild-Einstellungen",
-      "fr": "Options d'image Pokémon"
+      "fr": "Options d'image Pokémon",
+      "it": "Opzioni delle immagini"
     },
     "showImage": {
-      "en": "Show Pokémon silhoutte",
+      "en": "Show Pokémon silhouette",
       "de": "Pokémon-Silhouetten anzeigen",
-      "fr": "Afficher la silhouette de Pokémon"
+      "fr": "Afficher la silhouette de Pokémon",
+      "it": "Mostra la sagoma del Pokémon"
     },
     "showPokemonCry": {
       "en": "Show Pokémon cry button",
       "de": "Pokémon-Ruf-Button anzeigen",
-      "fr": "Afficher le bouton Pokémon cry"
+      "fr": "Afficher le bouton Pokémon cry",
+      "it": "Mostra il pulsante per ascoltare il verso"
     },
     "revealCaughtImage": {
       "en": "Reveal Pokémon already caught",
       "de": "Bereits gefangene Pokémon aufdecken",
-      "fr": "Révélez les Pokémon déjà capturés"
+      "fr": "Révélez les Pokémon déjà capturés",
+      "it": "Rivela i Pokémon già catturati"
     },
     "showHints": {
       "en": "Show Pokémon hints",
       "de": "Pokémon-Hinweise anzeigen",
-      "fr": "Afficher les indices Pokémon"
+      "fr": "Afficher les indices Pokémon",
+      "it": "Mostra gli indizi"
     },
     "letterHints": {
       "en": "Allow letter hints",
       "de": "Buchstaben-Hinweise erlauben",
-      "fr": "Autoriser les indices de lettre"
+      "fr": "Autoriser les indices de lettre",
+      "it": "Consenti gli indizi sulle lettere"
     },
     "showGenerations": {
       "en": "Show generation hint",
       "de": "Generation anzeigen",
-      "fr": "Afficher l'indice de génération"
+      "fr": "Afficher l'indice de génération",
+      "it": "Mostra la generazione"
     },
     "showIndex": {
       "en": "Show Pokédex index",
       "de": "Pokédex-Index anzeigen",
-      "fr": "Afficher l'index"
+      "fr": "Afficher l'index",
+      "it": "Mostra il numero del Pokédex"
     },
     "showType": {
       "en": "Show Pokémon types",
       "de": "Pokémon-Typen anzeigen",
-      "fr": "Afficher les types de Pokémon"
+      "fr": "Afficher les types de Pokémon",
+      "it": "Mostra i tipi dei Pokémon"
     },
     "supportlayer": {
       "en": "This game is a fan project for fellow Pokémon fans. It is and always will be completely free. It doesn't use cookies or tracking technologies. It uses the localStorage-API to locally save the state of your game and application. If you want to show your support, tell your friends! The rights to the artwork, names and designs belong to Nintendo. If you have an issue with this project, you can contact me here:",
       "de": "Dieses Spiel ist ein Projekt von Fans, für Fans. Es ist und wird immer kostenlos und werbefrei sein. Es werden keine Cookies oder Tracking-Libraries benutzt. Ich benutze die localStorage-API, um lokal deinen Spielstand und deine Anwendung zu speichern. Wenn du das Projekt unterstützen möchtest, zeig es deinen Freunden! Die Rechte an den Designs und Namen liegen bei Nintendo. Falls Rückfragen zu diesem Projekt bestehen, kann ich hier kontaktiert werden:",
-      "fr": "Ce jeu est un projet de fan pour les autres fans de Pokémon. Il est et sera toujours entièrement gratuit. Il n'utilise pas de cookies ou de technologies de suivi. Il utilise l'API localStorage pour enregistrer localement l'état de votre jeu et de votre application. Si vous voulez montrer votre soutien, dites-le à vos amis ! Les droits sur les illustrations, les noms et les designs appartiennent à Nintendo. Si vous avez un problème avec ce projet, vous pouvez me contacter ici :"
+      "fr": "Ce jeu est un projet de fan pour les autres fans de Pokémon. Il est et sera toujours entièrement gratuit. Il n'utilise pas de cookies ou de technologies de suivi. Il utilise l'API localStorage pour enregistrer localement l'état de votre jeu et de votre application. Si vous voulez montrer votre soutien, dites-le à vos amis ! Les droits sur les illustrations, les noms et les designs appartiennent à Nintendo. Si vous avez un problème avec ce projet, vous pouvez me contacter ici :",
+      "it": "Questo gioco è un progetto gratuito creato da appassionati di Pokémon. Non usa cookie né strumenti di tracciamento. I progressi e le impostazioni sono salvati nel browser. Se vuoi sostenere il progetto, parlane con i tuoi amici! I diritti su immagini, nomi e design appartengono a Nintendo. Per domande sul progetto, puoi contattarmi qui:"
     },
     "encounterOptions": {
       "en": "Encounter options",
       "de": "Begegnungseinstellungen",
-      "fr": "Options de rencontre"
+      "fr": "Options de rencontre",
+      "it": "Opzioni degli incontri"
     },
     "onlyUncaughtPokemon": {
       "en": "Only uncaught Pokémon",
       "de": "Nur ungefangene Pokémon",
-      "fr": "Seuls les Pokémon non attrapés"
+      "fr": "Seuls les Pokémon non attrapés",
+      "it": "Solo Pokémon da catturare"
     },
     "keyboardOptions": {
       "en": "Keyboard options",
       "de": "Tastaturoptionen",
-      "fr": "Options de clavier"
+      "fr": "Options de clavier",
+      "it": "Opzioni della tastiera"
     },
     "alphabeticalKeyboard": {
       "en": "Use alphabetical keyboard",
       "de": "Benutze alphabetische Tastatur",
-      "fr": "Utiliser le clavier alphabétique"
+      "fr": "Utiliser le clavier alphabétique",
+      "it": "Usa la tastiera alfabetica"
     },
     "noPokemon": {
       "en": "No Pokémon came... try changing the encounter options!",
       "de": "Es scheint kein Pokémon zu kommen... Versuche, die Begnungseinstellungen zu ändern!",
-      "fr": "Aucun Pokémon n'est venu... essayez de changer les options de rencontre !"
+      "fr": "Aucun Pokémon n'est venu... essayez de changer les options de rencontre !",
+      "it": "Non è apparso alcun Pokémon. Prova a modificare le opzioni degli incontri!"
     },
     "checkGameOptions": {
       "en": "Perhaps you already caught all Pokémon for your current game settings!",
       "de": "Vielleicht hast du für deine aktuellen Einstellungen alle Pokémon gefangen!",
-      "fr": "Peut-être avez-vous déjà attrapé tous les Pokémon pour vos paramètres de jeu actuels !"
+      "fr": "Peut-être avez-vous déjà attrapé tous les Pokémon pour vos paramètres de jeu actuels !",
+      "it": "Potresti aver già catturato tutti i Pokémon disponibili con le impostazioni attuali."
     },
     "difficulty": {
       "en": "Difficulty",
       "de": "Schwierigkeit",
-      "fr": "Difficulté"
+      "fr": "Difficulté",
+      "it": "Difficoltà"
     },
     "infiniteGuesses": {
       "en": "Infinite guesses",
       "de": "Unendliche Versuche",
-      "fr": "Suppositions infinies"
+      "fr": "Suppositions infinies",
+      "it": "Tentativi illimitati"
     },
     "oneGuessOnly": {
       "en": "One guess only",
       "de": "1 Versuch-Modus",
-      "fr": "Une supposition seulement"
+      "fr": "Une supposition seulement",
+      "it": "Un solo tentativo"
     },
     "timerModeActive": {
       "en": "Timer Mode",
       "de": "Timer Mode",
-      "fr": "Timer Mode"
+      "fr": "Timer Mode",
+      "it": "Modalità a tempo"
     },
     "showPartOfImage": {
       "en": "Show only part of the silhouette",
       "de": "Zeige nur einen Teil des Umrisses",
-      "fr": "Afficher seulement une partie de la silhouette"
+      "fr": "Afficher seulement une partie de la silhouette",
+      "it": "Mostra solo una parte della sagoma"
     },
     "showPokemonOnFlee": {
       "en": "Reveal Pokémon on fleeing",
       "de": "Enthülle Pokémon, wenn es flüchtet",
-      "fr": "Révéler les Pokémon en fuyant"
+      "fr": "Révéler les Pokémon en fuyant",
+      "it": "Rivela il Pokémon quando fugge"
     },
     "feedbackOptions": {
       "right": {
         "0": {
           "en": "Cool!",
           "de": "Nice!",
-          "fr": "Cool"
+          "fr": "Cool",
+          "it": "Ottimo!"
         },
         "1": {
           "en": "Awesome.",
           "de": "Super!",
-          "fr": "Impressionnante"
+          "fr": "Impressionnante",
+          "it": "Ben fatto!"
         },
         "2": {
           "en": "Correct!",
           "de": "Richtig!",
-          "fr": "Exact!"
+          "fr": "Exact!",
+          "it": "Giusto!"
         },
         "3": {
           "en": "That's it!",
           "de": "Genau!",
-          "fr": "C'est ça!"
+          "fr": "C'est ça!",
+          "it": "Esatto!"
         },
         "4": {
           "en": "Yeah!",
           "de": "Yeah!",
-          "fr": "Yeah!"
+          "fr": "Yeah!",
+          "it": "Evviva!"
         }
       },
       "wrong": {
         "0": {
           "en": "Whoops...",
           "de": "Ups...",
-          "fr": "Whoops..."
+          "fr": "Whoops...",
+          "it": "Ops…"
         },
         "1": {
           "en": "That's not it...",
           "de": "Das war's nicht...",
-          "fr": "Ce n'est pas ça..."
+          "fr": "Ce n'est pas ça...",
+          "it": "Non è la lettera giusta…"
         },
         "2": {
           "en": "Don't worry, try again!",
           "de": "Versuch es nochmal!",
-          "fr": "Ne vous inquiétez pas, réessayez !"
+          "fr": "Ne vous inquiétez pas, réessayez !",
+          "it": "Riprova!"
         }
       },
       "win": {
         "en": " was caught! Well done!",
         "de": " wurde gefangen! Super gemacht!",
-        "fr": " a été attrapé ! Bien fait!"
+        "fr": " a été attrapé ! Bien fait!",
+        "it": " è stato catturato! Ben fatto!"
       },
       "fail": {
         "en": "It fled...",
         "de": "Es ist geflohen...",
-        "fr": "ça s'est enfui..."
+        "fr": "ça s'est enfui...",
+        "it": "Il Pokémon è fuggito…"
       },
       "failReveal": {
         "en": " fled...",
         "de": " ist geflohen...",
-        "fr": " s'est enfui..."
+        "fr": " s'est enfui...",
+        "it": " è fuggito…"
       },
       "perfect": {
         "en": " was perfectly caught! Wow!",
         "de": " wurde perfekt gefangen! Super!",
-        "fr": " a été parfaitement pris ! Ouah!"
+        "fr": " a été parfaitement pris ! Ouah!",
+        "it": " è stato catturato senza errori! Fantastico!"
       },
       "duplicate": {
         "en": "You already guessed this letter.",
         "de": "Diesen Buchstaben hast du schon geraten.",
-        "fr": "Vous avez déjà deviné cette lettre."
+        "fr": "Vous avez déjà deviné cette lettre.",
+        "it": "Hai già provato questa lettera."
       }
     },
     "types": {
       "normal": {
         "en": "Normal",
         "de": "Normal",
-        "fr": "Normal"
+        "fr": "Normal",
+        "it": "Normale"
       },
       "kampf": {
         "en": "Fighting",
         "de": "Kampf",
-        "fr": "Combat"
+        "fr": "Combat",
+        "it": "Lotta"
       },
       "flug": {
         "en": "Flying",
         "de": "Flug",
-        "fr": "Vol"
+        "fr": "Vol",
+        "it": "Volante"
       },
       "gift": {
         "en": "Poison",
         "de": "Gift",
-        "fr": "Poison"
+        "fr": "Poison",
+        "it": "Veleno"
       },
       "boden": {
         "en": "Ground",
         "de": "Boden",
-        "fr": "Sol"
+        "fr": "Sol",
+        "it": "Terra"
       },
       "gestein": {
         "en": "Rock",
         "de": "Gestein",
-        "fr": "Roche"
+        "fr": "Roche",
+        "it": "Roccia"
       },
       "käfer": {
         "en": "Bug",
         "de": "Käfer",
-        "fr": "Insecte"
+        "fr": "Insecte",
+        "it": "Coleottero"
       },
       "geist": {
         "en": "Ghost",
         "de": "Geist",
-        "fr": "Spectre"
+        "fr": "Spectre",
+        "it": "Spettro"
       },
       "stahl": {
         "en": "Steel",
         "de": "Stahl",
-        "fr": "Acier"
+        "fr": "Acier",
+        "it": "Acciaio"
       },
       "feuer": {
         "en": "Fire",
         "de": "Feuer",
-        "fr": "Feu"
+        "fr": "Feu",
+        "it": "Fuoco"
       },
       "wasser": {
         "en": "Water",
         "de": "Wasser",
-        "fr": "Eau"
+        "fr": "Eau",
+        "it": "Acqua"
       },
       "pflanze": {
         "en": "Grass",
         "de": "Pflanze",
-        "fr": "Plante"
+        "fr": "Plante",
+        "it": "Erba"
       },
       "elektro": {
         "en": "Electric",
         "de": "Elektro",
-        "fr": "Élektrik"
+        "fr": "Élektrik",
+        "it": "Elettro"
       },
       "psycho": {
         "en": "Psychic",
         "de": "Psycho",
-        "fr": "Psy"
+        "fr": "Psy",
+        "it": "Psico"
       },
       "eis": {
         "en": "Ice",
         "de": "Eis",
-        "fr": "Glace"
+        "fr": "Glace",
+        "it": "Ghiaccio"
       },
       "drache": {
         "en": "Dragon",
         "de": "Drache",
-        "fr": "Dragon"
+        "fr": "Dragon",
+        "it": "Drago"
       },
       "unlicht": {
         "en": "Dark",
         "de": "Unlicht",
-        "fr": "Ténébres"
+        "fr": "Ténébres",
+        "it": "Buio"
       },
       "fee": {
         "en": "Fairy",
         "de": "Fee",
-        "fr": "Féé"
+        "fr": "Féé",
+        "it": "Folletto"
       },
       "unbekannt": {
         "en": "Unknown",
-        "de": "Unbekannt"
+        "de": "Unbekannt",
+        "it": "Sconosciuto"
       },
       "schatten": {
         "en": "Shadow",
-        "de": "Schatten"
+        "de": "Schatten",
+        "it": "Ombra"
       }
+    },
+    "keyboard": {
+      "en": "Keyboard",
+      "de": "Tastatur",
+      "fr": "Clavier",
+      "it": "Tastiera"
+    },
+    "indexPrefix": {
+      "en": "Nr.",
+      "de": "Nr.",
+      "fr": "N°",
+      "it": "N."
+    },
+    "gameOptions": {
+      "en": "Game options",
+      "de": "Spieloptionen",
+      "fr": "Options du jeu",
+      "it": "Opzioni di gioco"
+    },
+    "supportTitle": {
+      "en": "Support and credits",
+      "de": "Support und Impressum",
+      "fr": "Aide et crédits",
+      "it": "Supporto e crediti"
     }
   },
   "Menu": {
     "options": {
       "en": "Options",
       "de": "Optionen",
-      "fr": "Préférences"
+      "fr": "Préférences",
+      "it": "Opzioni"
     },
     "r0": {
       "en": "Game",
       "de": "Spiel",
-      "fr": "Jeu"
+      "fr": "Jeu",
+      "it": "Gioco"
     },
     "r1": {
       "en": "Collector profile",
       "de": "Sammlerprofil",
-      "fr": "Profil du collectionneur"
+      "fr": "Profil du collectionneur",
+      "it": "Profilo del collezionista"
     },
     "r2": {
       "en": "Pokédex",
       "de": "Pokédex",
-      "fr": "Pokédex"
+      "fr": "Pokédex",
+      "it": "Pokédex"
     },
     "r3": {
       "en": "Game Modes",
       "de": "Spielmodi",
-      "fr": "Game Modes"
+      "fr": "Game Modes",
+      "it": "Modalità di gioco"
+    },
+    "navigation": {
+      "en": "Main menu",
+      "de": "Hauptmenü",
+      "fr": "Menu principal",
+      "it": "Menu principale"
     }
   },
   "Options": {
     "name": {
       "en": "Your name",
       "de": "Dein Name",
-      "fr": "Votre nom"
+      "fr": "Votre nom",
+      "it": "Il tuo nome"
     },
     "namePlaceholder": {
       "en": "Enter your name!",
       "de": "Gib deinen Namen ein!",
-      "fr": "Entrez votre nom!"
+      "fr": "Entrez votre nom!",
+      "it": "Inserisci il tuo nome!"
     },
     "showNameBelowClock": {
       "en": "Show your name below the clock?",
       "de": "Deinen Namen unter der Uhr anzeigen?",
-      "fr": "Afficher votre nom sous l'horloge?"
+      "fr": "Afficher votre nom sous l'horloge?",
+      "it": "Mostrare il tuo nome sotto l’orologio?"
     },
     "favoriteColor": {
       "en": "Your favorite colour",
       "de": "Deine Lieblingsfarbe",
-      "fr": "Ta couleur préférée"
+      "fr": "Ta couleur préférée",
+      "it": "Il tuo colore preferito"
+    },
+    "favoritePokemon": {
+      "en": "Favorite Pokémon",
+      "de": "Lieblings-Pokémon",
+      "fr": "Pokémon préféré",
+      "it": "Pokémon preferito"
+    },
+    "favoriteChoose": {
+      "en": "Choose a Pokémon",
+      "de": "Pokémon auswählen",
+      "fr": "Choisir un Pokémon",
+      "it": "Scegli un Pokémon"
+    },
+    "favoriteEmpty": {
+      "en": "Catch a Pokémon to choose a favorite.",
+      "de": "Fange ein Pokémon, um einen Favoriten auszuwählen.",
+      "fr": "Attrape un Pokémon pour choisir ton préféré.",
+      "it": "Cattura un Pokémon per scegliere il tuo preferito."
+    },
+    "favoriteSearch": {
+      "en": "Search caught Pokémon",
+      "de": "Gefangene Pokémon suchen",
+      "fr": "Rechercher parmi tes captures",
+      "it": "Cerca tra i Pokémon catturati"
+    },
+    "favoriteNoResults": {
+      "en": "No matching caught Pokémon.",
+      "de": "Keine passenden gefangenen Pokémon.",
+      "fr": "Aucune capture ne correspond à ta recherche.",
+      "it": "Nessun Pokémon catturato corrisponde alla ricerca."
+    },
+    "favoriteClear": {
+      "en": "Clear favorite",
+      "de": "Favoriten entfernen",
+      "fr": "Retirer le favori",
+      "it": "Rimuovi il preferito"
     },
     "lang": {
       "en": "Your language",
       "de": "Deine Sprache",
-      "fr": "Votre langue"
+      "fr": "Votre langue",
+      "it": "La tua lingua"
     },
     "save": {
       "en": "Save",
       "de": "Speichern",
-      "fr": "Enregistrer"
+      "fr": "Enregistrer",
+      "it": "Salva"
     },
     "disclaimer": {
       "en": "This application is a fan project. If you have any questions or wanna reach out, contact me on Twitter:",
       "de": "Diese Anwendung ist ein Fanprojekt. Falls du irgendwelche Fragen hast oder mich kontaktieren möchstest, kannst du das auf Twitter tun:",
-      "fr": "Cette application est un projet de fan. Si vous avez des questions ou souhaitez me contacter, contactez-moi sur Twitter :"
+      "fr": "Cette application est un projet de fan. Si vous avez des questions ou souhaitez me contacter, contactez-moi sur Twitter :",
+      "it": "Questa applicazione è un progetto di appassionati. Per domande o per contattarmi, mi trovi su Twitter:"
     },
     "gameBoyMode": {
       "en": "Activate retro mode",
       "de": "Retro-Modus aktivieren",
-      "fr": "Activer le mode rétro"
+      "fr": "Activer le mode rétro",
+      "it": "Attiva la modalità rétro"
     },
     "enableAudio": {
       "en": "Enable audio",
       "de": "Sound aktivieren",
-      "fr": "Enable audio"
+      "fr": "Enable audio",
+      "it": "Attiva l’audio"
+    },
+    "greeting": {
+      "en": "Hi!",
+      "de": "Hallo!",
+      "fr": "Salut !",
+      "it": "Ciao!"
+    },
+    "greetingWithName": {
+      "en": "Hi, {name}!",
+      "de": "Hallo, {name}!",
+      "fr": "Salut, {name} !",
+      "it": "Ciao, {name}!"
+    },
+    "enterFullscreen": {
+      "en": "Enter fullscreen",
+      "de": "Vollbild aktivieren",
+      "fr": "Activer le plein écran",
+      "it": "Attiva schermo intero"
+    },
+    "exitFullscreen": {
+      "en": "Exit fullscreen",
+      "de": "Vollbild verlassen",
+      "fr": "Quitter le plein écran",
+      "it": "Esci da schermo intero"
+    },
+    "fullscreenUnavailable": {
+      "en": "Fullscreen is unavailable here.",
+      "de": "Vollbild ist hier nicht verfügbar.",
+      "fr": "Le plein écran est indisponible ici.",
+      "it": "Lo schermo intero non è disponibile qui."
+    },
+    "fullscreenFailed": {
+      "en": "The browser could not change fullscreen mode.",
+      "de": "Der Browser konnte den Vollbildmodus nicht ändern.",
+      "fr": "Le navigateur n’a pas pu changer le mode plein écran.",
+      "it": "Il browser non ha potuto cambiare la modalità a schermo intero."
+    }
+  },
+  "Tutorial": {
+    "title": {
+      "en": "How to play",
+      "de": "So spielst du",
+      "fr": "Comment jouer",
+      "it": "Come giocare"
+    },
+    "replay": {
+      "en": "Show tutorial",
+      "de": "Anleitung anzeigen",
+      "fr": "Afficher le tutoriel",
+      "it": "Mostra il tutorial"
+    },
+    "guess": {
+      "en": "Look at the silhouette and guess letters in the Pokémon’s name using either keyboard.",
+      "de": "Schau dir die Silhouette an und rate die Buchstaben im Namen des Pokémon mit deiner Tastatur oder der Bildschirmtastatur.",
+      "fr": "Observe la silhouette et devine les lettres du nom du Pokémon avec ton clavier ou celui à l’écran.",
+      "it": "Osserva la sagoma e prova a indovinare le lettere del nome del Pokémon con la tastiera fisica o quella sullo schermo."
+    },
+    "attempts": {
+      "en": "A wrong guess costs a Poké Ball in modes with limited attempts.",
+      "de": "In Modi mit begrenzten Versuchen kostet ein falscher Buchstabe einen Pokéball.",
+      "fr": "Une mauvaise lettre coûte une Poké Ball dans les modes à essais limités.",
+      "it": "Nei modi con tentativi limitati, ogni lettera sbagliata costa una Poké Ball."
+    },
+    "hints": {
+      "en": "Select a hidden letter tile to reveal it using a hint, if you have one left.",
+      "de": "Tippe auf ein verdecktes Feld, um den Buchstaben mit einem verfügbaren Hinweis aufzudecken.",
+      "fr": "Sélectionne une case cachée pour révéler sa lettre si tu as encore un indice.",
+      "it": "Se hai ancora un indizio, seleziona una casella nascosta per rivelarne la lettera."
+    },
+    "finish": {
+      "en": "Reveal the full name to catch the Pokémon. It flees if you run out of attempts or time.",
+      "de": "Decke den ganzen Namen auf, um das Pokémon zu fangen. Es flieht, wenn deine Versuche oder die Zeit ablaufen.",
+      "fr": "Révèle le nom complet pour attraper le Pokémon. Il s’enfuit si tu épuises tes essais ou ton temps.",
+      "it": "Scopri il nome completo per catturare il Pokémon. Se esaurisci i tentativi o il tempo scade, il Pokémon fugge."
+    },
+    "done": {
+      "en": "Done",
+      "de": "Fertig",
+      "fr": "Terminé",
+      "it": "Fatto"
     }
   },
   "PlayerData": {
     "lastCaughtPokemon": {
       "en": "Last caught Pokémon: ",
       "de": "Letztes gefangenes Pokémon: ",
-      "fr": "Dernier Pokémon attrapé: "
+      "fr": "Dernier Pokémon attrapé: ",
+      "it": "Ultimo Pokémon catturato: "
     },
     "pokemonSeen": {
       "en": "Pokémon seen: ",
       "de": "Gesehene Pokémon: ",
-      "fr": "Pokémon vu: "
+      "fr": "Pokémon vu: ",
+      "it": "Pokémon incontrati: "
     },
     "pokemonCaught": {
       "en": "Pokémon caught: ",
       "de": "Gefangene Pokémon: ",
-      "fr": "Pokémon attrapé: "
+      "fr": "Pokémon attrapé: ",
+      "it": "Pokémon catturati: "
     },
     "collectorStatistic": {
       "en": "Your collector statistics",
       "de": "Deine Sammlerstatistik",
-      "fr": "Vos statistiques de collecteur"
+      "fr": "Vos statistiques de collecteur",
+      "it": "Le tue statistiche"
     },
     "noPokemonCaught": {
       "en": "-",
       "de": "-",
-      "fr": "-"
+      "fr": "-",
+      "it": "-"
     },
     "legendaryPokemonCaught": {
       "en": "Legendary Pokémon caught: ",
       "de": "Legendäre gefangene Pokémon: ",
-      "fr": "Pokémon légendaire: "
+      "fr": "Pokémon légendaire: ",
+      "it": "Pokémon leggendari catturati: "
     },
     "mythicalPokemonCaught": {
       "en": "Mythical Pokémon caught: ",
       "de": "Mysteriöse gefangene Pokémon: ",
-      "fr": "Pokémon fabuleux: "
+      "fr": "Pokémon fabuleux: ",
+      "it": "Pokémon misteriosi catturati: "
     },
     "pokemonPerfectlyCaught": {
       "en": "Perfectly caught Pokémon: ",
       "de": "Perfekt gefangene Pokémon: ",
-      "fr": "Pokémon parfaitement attrapé: "
+      "fr": "Pokémon parfaitement attrapé: ",
+      "it": "Pokémon catturati senza errori: "
     },
     "pokemonStreak": {
       "en": "Catching streak: ",
       "de": "Fangserie: ",
-      "fr": "Série de rattrapage: "
+      "fr": "Série de rattrapage: ",
+      "it": "Catture consecutive: "
     },
     "resetData": {
       "en": "Reset progress",
       "de": "Fortschritt zurücksetzen",
-      "fr": "Réinitialiser"
+      "fr": "Réinitialiser",
+      "it": "Azzera i progressi"
     },
-    "reallyResetData": {
-      "en": "Really reset progress",
-      "de": "Fortschritt wirklich zurücksetzen",
-      "fr": "Réinitialiser"
+    "cancelReset": {
+      "en": "Cancel",
+      "de": "Abbrechen",
+      "fr": "Annuler",
+      "it": "Annulla"
+    },
+    "deleteProgress": {
+      "en": "Delete progress",
+      "de": "Fortschritt löschen",
+      "fr": "Supprimer la progression",
+      "it": "Elimina i progressi"
     },
     "resetDataQuestion": {
-      "en": "Are you sure? You will lose all your caught Pokémon!",
-      "de": "Bist du sicher? Du wirst all deine gefangenen Pokémon verlieren!",
-      "fr": "Êtes-vous sûr? Vous perdrez tous vos Pokémon capturés!"
+      "en": "Delete your catches, streak, and collector statistics from this browser?",
+      "de": "Möchtest du deine gefangenen Pokémon, deine Fangserie und deine Sammlerstatistik aus diesem Browser löschen?",
+      "fr": "Supprimer de ce navigateur tes captures, ta série et tes statistiques de collecte ?",
+      "it": "Vuoi eliminare da questo browser le catture, la serie e le statistiche?"
     }
   },
   "Pokedex": {
     "lastCaught": {
       "en": "Last caught: ",
       "de": "Zuletzt gefangen: ",
-      "fr": "Dernière prise: "
+      "fr": "Dernière prise: ",
+      "it": "Ultima cattura: "
     },
     "perfect": {
       "en": "Perfect!",
       "de": "Perfekt!",
-      "fr": "Parfait!"
+      "fr": "Parfait!",
+      "it": "Perfetto!"
     },
     "findUncaught": {
       "en": "Find uncaught pokémon?",
       "de": "Ungefangene Pokémon finden?",
-      "fr": "Trouver un pokémon non attrapé?"
+      "fr": "Trouver un pokémon non attrapé?",
+      "it": "Includere i Pokémon non catturati?"
     },
     "search": {
       "en": "Search",
       "de": "Suchen",
-      "fr": "Chercher"
+      "fr": "Chercher",
+      "it": "Cerca"
     },
     "placeholder": {
       "en": "Type a pokémon name and hit search",
       "de": "Gib einen Pokémonnamen ein!",
-      "fr": "Tapez un nom de pokémon et cliquez sur rechercher"
+      "fr": "Tapez un nom de pokémon et cliquez sur rechercher",
+      "it": "Inserisci il nome di un Pokémon"
+    },
+    "resetSearch": {
+      "en": "Clear search",
+      "de": "Suche löschen",
+      "fr": "Effacer la recherche",
+      "it": "Cancella la ricerca"
+    },
+    "searchToggle": {
+      "en": "Pokédex search",
+      "de": "Pokédex-Suche",
+      "fr": "Recherche Pokédex",
+      "it": "Ricerca Pokédex"
+    },
+    "speciesEntry": {
+      "en": "Species entry",
+      "de": "Artprofil",
+      "fr": "Fiche de l’espèce",
+      "it": "Scheda della specie"
+    },
+    "category": {
+      "en": "Category",
+      "de": "Kategorie",
+      "fr": "Catégorie",
+      "it": "Categoria"
+    },
+    "height": {
+      "en": "Height",
+      "de": "Größe",
+      "fr": "Taille",
+      "it": "Altezza"
+    },
+    "weight": {
+      "en": "Weight",
+      "de": "Gewicht",
+      "fr": "Poids",
+      "it": "Peso"
+    },
+    "sourceGame": {
+      "en": "Entry from",
+      "de": "Eintrag aus",
+      "fr": "Entrée tirée de",
+      "it": "Voce tratta da"
+    }
+  },
+  "Generations": {
+    "1": {
+      "en": "Generation 1 · Kanto",
+      "de": "Generation 1 · Kanto",
+      "fr": "Génération 1 · Kanto",
+      "it": "Generazione 1 · Kanto"
+    },
+    "2": {
+      "en": "Generation 2 · Johto",
+      "de": "Generation 2 · Johto",
+      "fr": "Génération 2 · Johto",
+      "it": "Generazione 2 · Johto"
+    },
+    "3": {
+      "en": "Generation 3 · Hoenn",
+      "de": "Generation 3 · Hoenn",
+      "fr": "Génération 3 · Hoenn",
+      "it": "Generazione 3 · Hoenn"
+    },
+    "4": {
+      "en": "Generation 4 · Sinnoh",
+      "de": "Generation 4 · Sinnoh",
+      "fr": "Génération 4 · Sinnoh",
+      "it": "Generazione 4 · Sinnoh"
+    },
+    "5": {
+      "en": "Generation 5 · Unova",
+      "de": "Generation 5 · Einall",
+      "fr": "Génération 5 · Unys",
+      "it": "Generazione 5 · Unima"
+    },
+    "6": {
+      "en": "Generation 6 · Kalos",
+      "de": "Generation 6 · Kalos",
+      "fr": "Génération 6 · Kalos",
+      "it": "Generazione 6 · Kalos"
+    },
+    "7": {
+      "en": "Generation 7 · Alola",
+      "de": "Generation 7 · Alola",
+      "fr": "Génération 7 · Alola",
+      "it": "Generazione 7 · Alola"
+    },
+    "8": {
+      "en": "Generation 8 · Galar / Hisui",
+      "de": "Generation 8 · Galar / Hisui",
+      "fr": "Génération 8 · Galar / Hisui",
+      "it": "Generazione 8 · Galar / Hisui"
+    },
+    "9": {
+      "en": "Generation 9 · Paldea",
+      "de": "Generation 9 · Paldea",
+      "fr": "Génération 9 · Paldea",
+      "it": "Generazione 9 · Paldea"
+    }
+  },
+  "Badges": {
+    "title": {
+      "en": "Badges",
+      "de": "Orden",
+      "fr": "Badges",
+      "it": "Medaglie"
+    },
+    "awarded": {
+      "en": "New badges",
+      "de": "Neue Orden",
+      "fr": "Nouveaux badges",
+      "it": "Nuove medaglie"
+    },
+    "earned": {
+      "en": "Earned",
+      "de": "Verdient",
+      "fr": "Obtenu",
+      "it": "Ottenuta"
+    },
+    "names": {
+      "0": {
+        "en": "Kanto starters",
+        "de": "Kanto-Starter",
+        "fr": "Pokémon de départ de Kanto",
+        "it": "Pokémon iniziali di Kanto"
+      },
+      "1": {
+        "en": "Bulbasaur family",
+        "de": "Bisasam-Entwicklungsreihe",
+        "fr": "Famille de Bulbizarre",
+        "it": "Famiglia di Bulbasaur"
+      },
+      "2": {
+        "en": "Charmander family",
+        "de": "Glumanda-Entwicklungsreihe",
+        "fr": "Famille de Salamèche",
+        "it": "Famiglia di Charmander"
+      },
+      "3": {
+        "en": "Squirtle family",
+        "de": "Schiggy-Entwicklungsreihe",
+        "fr": "Famille de Carapuce",
+        "it": "Famiglia di Squirtle"
+      },
+      "4": {
+        "en": "Pikachu and Eevee",
+        "de": "Pikachu und Evoli",
+        "fr": "Pikachu et Évoli",
+        "it": "Pikachu ed Eevee"
+      }
     }
   }
 }

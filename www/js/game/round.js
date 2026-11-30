@@ -1,14 +1,8 @@
 /**
  * Round controller: the only place that combines rules, state, sounds and timing.
  * Components call its methods; they never mutate game state themselves.
- *
- * Timings mirror the previous version:
- *   win  -> cry after 500 ms, celebration + reset after 4200 ms
- *   flee -> reset after 1000 ms
- *   reset(delay=true) waits 2000 ms, then the reset curtain runs for 2500 ms and the new
- *   Pokémon appears after its first 1000 ms. Timer mode restarts 3000 ms after a reset.
  */
-import { store } from '../core/state.js'
+import { canPlayRound, store, TIMER_SECONDS } from '../core/state.js'
 import { play, playCry } from '../core/audio.js'
 import { getName, getTypes, specialOf } from './pokedex-data.js'
 import {
@@ -22,14 +16,14 @@ import {
   randomInt
 } from './rules.js'
 import { recordCatch, recordFlee } from './player.js'
-
-export const TIMER_SECONDS = 20
+import { newlyEarnedBadges } from './badges.js'
 
 class RoundController {
   #timers = new Set()
   #countdown = null
-  #busy = false
-  #attached = false
+  #deadline = null
+  #remaining = TIMER_SECONDS * 1000
+  #view = null
   #feedbackSeq = 0
 
   get #options() {
@@ -45,57 +39,65 @@ class RoundController {
   }
 
   #feedback(kind, extra = {}) {
-    store.update('game', { feedback: kind ? { kind, ...extra, seq: ++this.#feedbackSeq } : null })
+    store.update('game', { feedback: { kind, ...extra, seq: ++this.#feedbackSeq } })
   }
 
-  /** Picks a new Pokémon and starts a fresh round (no animation). */
-  newRound() {
-    const { options, player, settings } = store.state
+  #newRound(avoidCurrent = false) {
+    const { options, player, settings, round, game } = store.state
     const pick = pickPokemon({
       activeGens: options.activeGens,
       excludeCaught: options.excludeGuessedPokemon,
-      caughtIds: player.pokemonCaughtId
+      caughtIds: Object.keys(player.catches.records).map(Number),
+      avoidId: avoidCurrent ? round?.pokeId : undefined
     })
+    const next = pick
+      ? createRound(
+          {
+            id: pick.id,
+            name: getName(pick.id, settings.language),
+            types: getTypes(pick.id),
+            special: specialOf(pick.id),
+            alreadyCaught: pick.alreadyCaught
+          },
+          options
+        )
+      : null
 
-    if (!pick) {
-      store.update('round', () => null)
-      store.update('game', { noPokemon: true, celebrate: false, feedback: null })
-      return
-    }
-
-    const round = createRound(
-      {
-        id: pick.id,
-        name: getName(pick.id, settings.language),
-        types: getTypes(pick.id),
-        special: specialOf(pick.id),
-        alreadyCaught: pick.alreadyCaught
-      },
-      options
-    )
-
-    store.update('round', () => round)
-    store.update('game', { noPokemon: false, celebrate: false, feedback: null })
+    this.#remaining = TIMER_SECONDS * 1000
+    store.update('game', {
+      counter: TIMER_SECONDS,
+      noPokemon: !pick,
+      celebrate: false,
+      badgeAwards: [],
+      feedback: null,
+      imageReadyId: next?.pokeId === round?.pokeId ? game.imageReadyId : null
+    })
+    store.update('round', () => next)
   }
 
-  /** Called when the guess view is shown. */
   attach() {
-    this.#attached = true
-    if (!store.state.round && !store.state.game.noPokemon) this.newRound()
-    if (this.#options.timerMode && !this.#busy && store.state.round?.phase === 'playing') {
-      this.#startCountdown()
-    }
+    this.#view = new AbortController()
+    if (!store.state.round && !store.state.game.noPokemon && !store.state.game.resetting) this.#newRound()
+    const { signal } = this.#view
+    store.subscribe((s) => s.options.timerMode && canPlayRound(s), this.#syncCountdown, { signal })
+    document.addEventListener('visibilitychange', this.#syncCountdown, { signal })
   }
 
-  /** Called when the guess view is hidden: the countdown pauses (and restarts on attach). */
   detach() {
-    this.#attached = false
-    this.#stopCountdown()
+    this.#view.abort()
+    this.#view = null
+    this.#pauseCountdown()
+    // The next guess view decodes its own image before play resumes.
+    store.update('game', { imageReadyId: null, badgeAwards: [] })
+  }
+
+  imageReady(id) {
+    if (this.#view && store.state.round?.pokeId === id) store.update('game', { imageReadyId: id })
   }
 
   guess(key) {
-    const round = store.state.round
-    if (!round || this.#busy) return
+    const round = this.#inputRound()
+    if (!round) return
 
     const { round: next, result } = applyGuess(round, key, this.#options)
     if (result === 'ignored') return
@@ -117,8 +119,8 @@ class RoundController {
   }
 
   hint(index) {
-    const round = store.state.round
-    if (!round || this.#busy) return
+    const round = this.#inputRound()
+    if (!round) return
     const next = applyHint(round, index, this.#options)
     if (!next) return
     play('guess')
@@ -127,9 +129,19 @@ class RoundController {
   }
 
   skip() {
-    if (this.#busy) return
+    if (!this.#inputRound()) return
+    // Skip selects another Pokémon without recording an encounter.
     play('flee')
     this.reset(false)
+  }
+
+  #inputRound() {
+    if (!this.#view || document.hidden || !canPlayRound(store.state)) return null
+    if (this.#deadline !== null && performance.now() >= this.#deadline) {
+      this.#tick()
+      return null
+    }
+    return store.state.round
   }
 
   #settle(round) {
@@ -139,18 +151,16 @@ class RoundController {
 
   #win(round) {
     const done = finishRound(round)
-    this.#busy = true
-    this.#stopCountdown()
     store.update('round', () => done)
     this.#feedback(done.wrong === 0 ? 'perfect' : 'win', { id: done.pokeId })
-    store.update('player', (p) =>
-      recordCatch(p, {
-        id: done.pokeId,
-        gen: done.gen,
-        special: done.special,
-        perfect: done.wrong === 0
-      })
-    )
+    const previous = store.state.player
+    const player = recordCatch(previous, {
+      id: done.pokeId,
+      special: done.special,
+      perfect: done.wrong === 0
+    })
+    store.update('player', () => player)
+    store.update('game', { badgeAwards: newlyEarnedBadges(previous.catches.records, player.catches.records) })
     this.#later(() => playCry(done.pokeId), 500)
     this.#later(() => {
       play('reset')
@@ -161,8 +171,6 @@ class RoundController {
 
   #flee(round) {
     const done = finishRound(round, this.#options)
-    this.#busy = true
-    this.#stopCountdown()
     store.update('round', () => done)
     if (done.phase === 'fled') {
       this.#feedback('fail')
@@ -177,62 +185,60 @@ class RoundController {
     }, 1000)
   }
 
-  /** Animated reset to a new Pokémon. */
+  /** Animated reset to a new Pokémon. The optional delay leaves the settled round visible. */
   reset(initialDelay = true) {
-    this.#busy = true
-    this.#stopCountdown()
-    store.update('game', { counter: TIMER_SECONDS })
+    this.#clearTransitions()
 
     const run = () => {
       play('maximize')
       store.update('game', { resetting: true })
       this.#later(() => {
-        this.newRound()
+        this.#newRound()
         this.#later(() => play('minimize'), 500)
-        this.#later(() => {
-          store.update('game', { resetting: false })
-          this.#busy = false
-        }, 1500)
+        this.#later(() => store.update('game', { resetting: false }), 1500)
       }, 1000)
     }
 
     if (initialDelay) this.#later(run, 2000)
     else run()
-
-    if (this.#options.timerMode) this.#later(() => this.#startCountdown(), 3000)
   }
 
   /** Immediate reset without animation, e.g. after changing generations in the options. */
-  quickReset() {
+  quickReset({ avoidCurrent = false } = {}) {
+    this.#clearTransitions()
+    store.update('game', { resetting: true })
+    this.#newRound(avoidCurrent)
+    store.update('game', { resetting: false })
+  }
+
+  #clearTransitions() {
     for (const id of this.#timers) clearTimeout(id)
     this.#timers.clear()
-    this.#stopCountdown()
-    this.#busy = false
-    store.update('game', { resetting: false, counter: TIMER_SECONDS })
-    this.newRound()
-    if (this.#options.timerMode) this.#startCountdown()
   }
 
-  #startCountdown() {
-    this.#stopCountdown()
-    if (!this.#attached || !this.#options.timerMode) return
-    store.update('game', { counter: TIMER_SECONDS })
-    const tick = () => {
-      const counter = store.state.game.counter
-      if (counter <= 0) {
-        this.#countdown = null
-        this.reset(false)
-        return
-      }
-      store.update('game', { counter: counter - 1 })
-      this.#countdown = setTimeout(tick, 1000)
+  #syncCountdown = () => {
+    if (document.hidden || !this.#options.timerMode || !canPlayRound(store.state)) {
+      this.#pauseCountdown()
+    } else if (this.#deadline === null) {
+      this.#deadline = performance.now() + this.#remaining
+      this.#tick()
     }
-    tick()
   }
 
-  #stopCountdown() {
+  #tick = () => {
+    const remaining = Math.max(0, this.#deadline - performance.now())
+    const counter = Math.ceil(remaining / 1000)
+    store.update('game', { counter })
+    if (counter === 0) this.#flee(store.state.round)
+    else this.#countdown = setTimeout(this.#tick, Math.ceil(remaining - (counter - 1) * 1000))
+  }
+
+  #pauseCountdown() {
+    if (this.#deadline === null) return
+    this.#remaining = Math.max(0, this.#deadline - performance.now())
     clearTimeout(this.#countdown)
     this.#countdown = null
+    this.#deadline = null
   }
 }
 

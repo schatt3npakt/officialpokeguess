@@ -10,6 +10,7 @@ import {
 } from './core/persist.js'
 import { loadI18n } from './core/i18n.js'
 import { loadPokedex } from './game/pokedex-data.js'
+import { loadBadges } from './game/badges.js'
 import { applyTheme } from './core/theme.js'
 import { setAudioEnabled } from './core/audio.js'
 import { startRouter } from './core/router.js'
@@ -21,9 +22,17 @@ async function boot() {
   // 1. Restore persisted state
   migrate(storage)
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  store.update('settings', loadSettings(storage, { prefersDark }))
+  const settings = loadSettings(storage, { prefersDark })
+  store.update('settings', settings)
   store.update('player', () => loadPlayer(storage))
-  store.update('ui', { optionsOpen: !hasUserName(storage) })
+  const firstRunSetup = !hasUserName(storage) && settings.tutorialComplete === null
+  const tutorialOpen = settings.tutorialComplete === false
+  store.update('ui', {
+    firstRunSetup,
+    optionsOpen: firstRunSetup,
+    tutorialOpen,
+    noticeOpen: !firstRunSetup && !tutorialOpen
+  })
 
   // 2. Keep it persisted
   for (const field of Object.keys(SETTINGS_FIELDS)) {
@@ -37,6 +46,12 @@ async function boot() {
     (s) => s.player,
     (player, prev) => savePlayer(storage, player, prev),
     { immediate: false }
+  )
+  store.subscribe(
+    (s) => [s.settings.favoritePokemonId, s.player.catches.records],
+    ([id, records]) => {
+      if (id !== null && !records[id]) store.update('settings', { favoritePokemonId: null })
+    }
   )
 
   // 3. Side effects of settings
@@ -52,7 +67,7 @@ async function boot() {
   store.subscribe((s) => s.settings.audioEnabled, setAudioEnabled)
 
   // 4. Static data, then render
-  await Promise.all([loadI18n(), loadPokedex()])
+  await Promise.all([loadI18n(), loadPokedex(), loadBadges()])
   startRouter()
   await import('./components/pg-app.js')
 

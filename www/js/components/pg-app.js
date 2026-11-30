@@ -1,22 +1,28 @@
 import { BaseElement, define } from '../core/base-element.js'
 import { css, html } from '../core/css.js'
 import { store } from '../core/state.js'
+import { pokemonImage } from '../core/paths.js'
 import { routeFor } from '../core/router.js'
 import './pg-notice.js'
 import './pg-update-hint.js'
 import './pg-options-dialog.js'
+import './pg-tutorial.js'
 import './pg-clock.js'
 import './pg-menu.js'
 import './pg-toggle.js'
+import './pg-badges.js'
 
 /** Application shell: global overlays, clock, router outlet, menu and day/night toggle. */
 class PgApp extends BaseElement {
   static template = html`
     <div class="app">
+      <div class="favorite-silhouette" aria-hidden="true" hidden></div>
       <pg-notice></pg-notice>
       <pg-update-hint hidden></pg-update-hint>
       <pg-options-dialog></pg-options-dialog>
+      <pg-tutorial></pg-tutorial>
       <pg-clock></pg-clock>
+      <pg-badges awards-only></pg-badges>
       <main class="outlet"></main>
       <pg-menu></pg-menu>
       <pg-toggle class="daytime" type="daytime"></pg-toggle>
@@ -40,6 +46,30 @@ class PgApp extends BaseElement {
         transition: background-color 0.25s ease;
         box-shadow: var(--gb-shadow);
         overflow: hidden;
+        position: relative;
+        isolation: isolate;
+      }
+
+      .favorite-silhouette {
+        display: none;
+
+        @supports (mask-image: none) {
+          display: block;
+          position: absolute;
+          z-index: -1;
+          bottom: 0;
+          left: 0;
+          width: clamp(7rem, min(42vw, 38dvh), 24rem);
+          aspect-ratio: 1;
+          transform: translate(-25%, 25%);
+          background-color: var(--theme-color);
+          mask-mode: alpha;
+          mask-repeat: no-repeat;
+          mask-size: contain;
+          mask-position: center;
+          opacity: 0.5;
+          pointer-events: none;
+        }
       }
 
       .outlet {
@@ -66,6 +96,15 @@ class PgApp extends BaseElement {
 
   connected() {
     const daytime = this.$('.daytime')
+    const silhouette = this.$('.favorite-silhouette')
+    this.watch(
+      (s) => s.settings.favoritePokemonId,
+      (id) => {
+        silhouette.hidden = id === null
+        if (id === null) silhouette.style.removeProperty('mask-image')
+        else silhouette.style.maskImage = `url("${pokemonImage(id)}")`
+      }
+    )
     this.listen(daytime, 'click', () => {
       store.update('settings', (s) => ({ ...s, isDay: !s.isDay }))
     })

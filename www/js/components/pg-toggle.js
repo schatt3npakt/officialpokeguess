@@ -33,10 +33,19 @@ class PgToggle extends BaseElement {
         position: relative;
         text-align: center;
         cursor: pointer;
-        transition: transform 0.25s ease-out;
-        transform: scale(1);
 
-        &:hover {
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
+      }
+
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .label {
+          transition: transform 0.25s ease-out;
+        }
+
+        .wrapper:hover .label {
           transform: scale(1.05);
         }
       }
@@ -199,7 +208,7 @@ class PgToggle extends BaseElement {
     if (daytime) {
       onText.innerHTML = icons.sun
       offText.innerHTML = icons.moon
-      this.$('.wrapper').setAttribute('aria-label', 'Day / Night')
+      this.$('.wrapper').setAttribute('aria-label', t('App.dayNight'))
     } else {
       onText.textContent = t('Guess.on')
       offText.textContent = t('Guess.off')
