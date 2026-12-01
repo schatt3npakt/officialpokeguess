@@ -2,6 +2,7 @@
   {
     "id": 0,
     "title": "Kanto",
+    "generation": 1,
     "hiddenImage": "img/badges/g1-hidden.png",
     "badges": [
       {
@@ -38,6 +39,280 @@
         "image": "img/badges/g1-common.png",
         "pokemon": [25, 133],
         "displayThumbnails": true
+      },
+      {
+        "id": 5,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [144, 145, 146]
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "title": "Johto",
+    "generation": 2,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 6,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [152, 155, 158]
+      },
+      {
+        "id": 7,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [152, 153, 154]
+      },
+      {
+        "id": 8,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [155, 156, 157]
+      },
+      {
+        "id": 9,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [158, 159, 160]
+      },
+      {
+        "id": 10,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [249, 250]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Hoenn",
+    "generation": 3,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 11,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [252, 255, 258]
+      },
+      {
+        "id": 12,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [252, 253, 254]
+      },
+      {
+        "id": 13,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [255, 256, 257]
+      },
+      {
+        "id": 14,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [258, 259, 260]
+      },
+      {
+        "id": 15,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [382, 383, 384]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Sinnoh",
+    "generation": 4,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 16,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [387, 390, 393]
+      },
+      {
+        "id": 17,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [387, 388, 389]
+      },
+      {
+        "id": 18,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [390, 391, 392]
+      },
+      {
+        "id": 19,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [393, 394, 395]
+      },
+      {
+        "id": 20,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [483, 484, 487]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Unova",
+    "generation": 5,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 21,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [495, 498, 501]
+      },
+      {
+        "id": 22,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [495, 496, 497]
+      },
+      {
+        "id": 23,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [498, 499, 500]
+      },
+      {
+        "id": 24,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [501, 502, 503]
+      },
+      {
+        "id": 25,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [643, 644, 646]
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Kalos",
+    "generation": 6,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 26,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [650, 653, 656]
+      },
+      {
+        "id": 27,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [650, 651, 652]
+      },
+      {
+        "id": 28,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [653, 654, 655]
+      },
+      {
+        "id": 29,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [656, 657, 658]
+      },
+      {
+        "id": 30,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [716, 717, 718]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Alola",
+    "generation": 7,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 31,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [722, 725, 728]
+      },
+      {
+        "id": 32,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [722, 723, 724]
+      },
+      {
+        "id": 33,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [725, 726, 727]
+      },
+      {
+        "id": 34,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [728, 729, 730]
+      },
+      {
+        "id": 35,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [791, 792, 800]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Galar / Hisui",
+    "generation": 8,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 36,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [810, 813, 816]
+      },
+      {
+        "id": 37,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [810, 811, 812]
+      },
+      {
+        "id": 38,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [813, 814, 815]
+      },
+      {
+        "id": 39,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [816, 817, 818]
+      },
+      {
+        "id": 40,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [888, 889]
+      },
+      {
+        "id": 41,
+        "image": "img/badges/g1-superrare.png",
+        "pokemon": [899, 900, 901, 902, 903, 904, 905]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Paldea",
+    "generation": 9,
+    "hiddenImage": "img/badges/g1-hidden.png",
+    "badges": [
+      {
+        "id": 42,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [906, 909, 912]
+      },
+      {
+        "id": 43,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [906, 907, 908]
+      },
+      {
+        "id": 44,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [909, 910, 911]
+      },
+      {
+        "id": 45,
+        "image": "img/badges/g1-common.png",
+        "pokemon": [912, 913, 914]
+      },
+      {
+        "id": 46,
+        "image": "img/badges/g1-rare.png",
+        "pokemon": [1007, 1008]
       }
     ]
   }

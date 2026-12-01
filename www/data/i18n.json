@@ -996,6 +996,18 @@
       "fr": "Obtenu",
       "it": "Ottenuta"
     },
+    "generation": {
+      "en": "Generation",
+      "de": "Generation",
+      "fr": "Génération",
+      "it": "Generazione"
+    },
+    "allGenerations": {
+      "en": "All generations",
+      "de": "Alle Generationen",
+      "fr": "Toutes les générations",
+      "it": "Tutte le generazioni"
+    },
     "names": {
       "0": {
         "en": "Kanto starters",
@@ -1026,6 +1038,258 @@
         "de": "Pikachu und Evoli",
         "fr": "Pikachu et Évoli",
         "it": "Pikachu ed Eevee"
+      },
+      "5": {
+        "en": "Legendary birds",
+        "de": "Legendäre Vögel",
+        "fr": "Oiseaux légendaires",
+        "it": "Uccelli leggendari"
+      },
+      "6": {
+        "en": "Johto starters",
+        "de": "Johto-Starter",
+        "fr": "Pokémon de départ de Johto",
+        "it": "Pokémon iniziali di Johto"
+      },
+      "7": {
+        "en": "Chikorita family",
+        "de": "Endivie-Entwicklungsreihe",
+        "fr": "Famille de Germignon",
+        "it": "Famiglia di Chikorita"
+      },
+      "8": {
+        "en": "Cyndaquil family",
+        "de": "Feurigel-Entwicklungsreihe",
+        "fr": "Famille d’Héricendre",
+        "it": "Famiglia di Cyndaquil"
+      },
+      "9": {
+        "en": "Totodile family",
+        "de": "Karnimani-Entwicklungsreihe",
+        "fr": "Famille de Kaiminus",
+        "it": "Famiglia di Totodile"
+      },
+      "10": {
+        "en": "Lugia and Ho-Oh",
+        "de": "Lugia und Ho-Oh",
+        "fr": "Lugia et Ho-Oh",
+        "it": "Lugia e Ho-Oh"
+      },
+      "11": {
+        "en": "Hoenn starters",
+        "de": "Hoenn-Starter",
+        "fr": "Pokémon de départ de Hoenn",
+        "it": "Pokémon iniziali di Hoenn"
+      },
+      "12": {
+        "en": "Treecko family",
+        "de": "Geckarbor-Entwicklungsreihe",
+        "fr": "Famille d’Arcko",
+        "it": "Famiglia di Treecko"
+      },
+      "13": {
+        "en": "Torchic family",
+        "de": "Flemmli-Entwicklungsreihe",
+        "fr": "Famille de Poussifeu",
+        "it": "Famiglia di Torchic"
+      },
+      "14": {
+        "en": "Mudkip family",
+        "de": "Hydropi-Entwicklungsreihe",
+        "fr": "Famille de Gobou",
+        "it": "Famiglia di Mudkip"
+      },
+      "15": {
+        "en": "Weather trio",
+        "de": "Wetter-Trio",
+        "fr": "Trio climatique",
+        "it": "Trio meteo"
+      },
+      "16": {
+        "en": "Sinnoh starters",
+        "de": "Sinnoh-Starter",
+        "fr": "Pokémon de départ de Sinnoh",
+        "it": "Pokémon iniziali di Sinnoh"
+      },
+      "17": {
+        "en": "Turtwig family",
+        "de": "Chelast-Entwicklungsreihe",
+        "fr": "Famille de Tortipouss",
+        "it": "Famiglia di Turtwig"
+      },
+      "18": {
+        "en": "Chimchar family",
+        "de": "Panflam-Entwicklungsreihe",
+        "fr": "Famille d’Ouisticram",
+        "it": "Famiglia di Chimchar"
+      },
+      "19": {
+        "en": "Piplup family",
+        "de": "Plinfa-Entwicklungsreihe",
+        "fr": "Famille de Tiplouf",
+        "it": "Famiglia di Piplup"
+      },
+      "20": {
+        "en": "Creation trio",
+        "de": "Schöpfungs-Trio",
+        "fr": "Trio de la création",
+        "it": "Trio della creazione"
+      },
+      "21": {
+        "en": "Unova starters",
+        "de": "Einall-Starter",
+        "fr": "Pokémon de départ de Unys",
+        "it": "Pokémon iniziali di Unima"
+      },
+      "22": {
+        "en": "Snivy family",
+        "de": "Serpifeu-Entwicklungsreihe",
+        "fr": "Famille de Vipélierre",
+        "it": "Famiglia di Snivy"
+      },
+      "23": {
+        "en": "Tepig family",
+        "de": "Floink-Entwicklungsreihe",
+        "fr": "Famille de Gruikui",
+        "it": "Famiglia di Tepig"
+      },
+      "24": {
+        "en": "Oshawott family",
+        "de": "Ottaro-Entwicklungsreihe",
+        "fr": "Famille de Moustillon",
+        "it": "Famiglia di Oshawott"
+      },
+      "25": {
+        "en": "Tao trio",
+        "de": "Tao-Trio",
+        "fr": "Trio du Tao",
+        "it": "Trio Tao"
+      },
+      "26": {
+        "en": "Kalos starters",
+        "de": "Kalos-Starter",
+        "fr": "Pokémon de départ de Kalos",
+        "it": "Pokémon iniziali di Kalos"
+      },
+      "27": {
+        "en": "Chespin family",
+        "de": "Igamaro-Entwicklungsreihe",
+        "fr": "Famille de Marisson",
+        "it": "Famiglia di Chespin"
+      },
+      "28": {
+        "en": "Fennekin family",
+        "de": "Fynx-Entwicklungsreihe",
+        "fr": "Famille de Feunnec",
+        "it": "Famiglia di Fennekin"
+      },
+      "29": {
+        "en": "Froakie family",
+        "de": "Froxy-Entwicklungsreihe",
+        "fr": "Famille de Grenousse",
+        "it": "Famiglia di Froakie"
+      },
+      "30": {
+        "en": "Aura trio",
+        "de": "Aura-Trio",
+        "fr": "Trio des auras",
+        "it": "Trio delle aure"
+      },
+      "31": {
+        "en": "Alola starters",
+        "de": "Alola-Starter",
+        "fr": "Pokémon de départ de Alola",
+        "it": "Pokémon iniziali di Alola"
+      },
+      "32": {
+        "en": "Rowlet family",
+        "de": "Bauz-Entwicklungsreihe",
+        "fr": "Famille de Brindibou",
+        "it": "Famiglia di Rowlet"
+      },
+      "33": {
+        "en": "Litten family",
+        "de": "Flamiau-Entwicklungsreihe",
+        "fr": "Famille de Flamiaou",
+        "it": "Famiglia di Litten"
+      },
+      "34": {
+        "en": "Popplio family",
+        "de": "Robball-Entwicklungsreihe",
+        "fr": "Famille d’Otaquin",
+        "it": "Famiglia di Popplio"
+      },
+      "35": {
+        "en": "Light trio",
+        "de": "Licht-Trio",
+        "fr": "Trio de la lumière",
+        "it": "Trio della luce"
+      },
+      "36": {
+        "en": "Galar starters",
+        "de": "Galar-Starter",
+        "fr": "Pokémon de départ de Galar",
+        "it": "Pokémon iniziali di Galar"
+      },
+      "37": {
+        "en": "Grookey family",
+        "de": "Chimpep-Entwicklungsreihe",
+        "fr": "Famille d’Ouistempo",
+        "it": "Famiglia di Grookey"
+      },
+      "38": {
+        "en": "Scorbunny family",
+        "de": "Hopplo-Entwicklungsreihe",
+        "fr": "Famille de Flambino",
+        "it": "Famiglia di Scorbunny"
+      },
+      "39": {
+        "en": "Sobble family",
+        "de": "Memmeon-Entwicklungsreihe",
+        "fr": "Famille de Larméléon",
+        "it": "Famiglia di Sobble"
+      },
+      "40": {
+        "en": "Zacian and Zamazenta",
+        "de": "Zacian und Zamazenta",
+        "fr": "Zacian et Zamazenta",
+        "it": "Zacian e Zamazenta"
+      },
+      "41": {
+        "en": "Hisui discoveries",
+        "de": "Entdeckungen aus Hisui",
+        "fr": "Découvertes de Hisui",
+        "it": "Scoperte di Hisui"
+      },
+      "42": {
+        "en": "Paldea starters",
+        "de": "Paldea-Starter",
+        "fr": "Pokémon de départ de Paldea",
+        "it": "Pokémon iniziali di Paldea"
+      },
+      "43": {
+        "en": "Sprigatito family",
+        "de": "Felori-Entwicklungsreihe",
+        "fr": "Famille de Poussacha",
+        "it": "Famiglia di Sprigatito"
+      },
+      "44": {
+        "en": "Fuecoco family",
+        "de": "Krokel-Entwicklungsreihe",
+        "fr": "Famille de Chochodile",
+        "it": "Famiglia di Fuecoco"
+      },
+      "45": {
+        "en": "Quaxly family",
+        "de": "Kwaks-Entwicklungsreihe",
+        "fr": "Famille de Coiffeton",
+        "it": "Famiglia di Quaxly"
+      },
+      "46": {
+        "en": "Koraidon and Miraidon",
+        "de": "Koraidon und Miraidon",
+        "fr": "Koraidon et Miraidon",
+        "it": "Koraidon e Miraidon"
       }
     }
   }

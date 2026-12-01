@@ -15,7 +15,7 @@ runtime dependency**. Everything the browser loads lives in [`www/`](www/).
 - **Favorites and appearance.** Choose a caught Pokémon in a searchable Options picker to display its theme-tinted silhouette in the background. The selection persists across reloads and clears when the player removes it or deletes their progress. Hover scaling affects labels while keeping control hit targets stable.
 - **Pokédex and languages.** Caught species show a localized category, height, and weight. Generation accordions animate with reduced-motion support and stable scrollbar spacing. The Pokédex and in-game Options show localized region names alongside generation numbers. Italian covers the interface, Pokémon names, search, and catch dates.
 - **Keyboard and fullscreen.** Menus support Enter, Space, and Escape, restore focus to the opener, and suspend guessing shortcuts while active. Options can enter and exit fullscreen where available and tracks browser-driven exits.
-- **Badges.** The Badges screen in the main menu tracks five Kanto collections offline. Newly earned badges shimmer once and respect reduced motion. Existing saves restore badge progress on reload.
+- **Badges.** The Badges screen in the main menu tracks 47 collections across nine generations and can show one generation at a time. Newly earned badges shimmer once and respect reduced motion. Progress comes from existing catches and is available offline.
 - **Variant evaluation.** A test-only Rattata artwork swap verified round selection, catch history, legacy saves, and Pokédex identity. The design uses alternate artwork for shinies and distinct artwork and type hints for Alolan encounters. Both share the species’ localized answer, Pokédex entry, and catch record. The asset audit counted 1,008 species images, 997 icons, and 889 cries. Playable variants need matching artwork.
 - **Development.** The Node version is pinned in [`.nvmrc`](.nvmrc). Playwright covers mobile, tablet, and desktop flows and captures the guess screen, Options, and Pokédex.
 
@@ -108,7 +108,8 @@ How the code fits together:
 3. Put the artwork and icons as PNG into `www/assets/pokemon/` and `www/assets/pokemon/icons/`, then run
    `npm run images`.
 4. Add the generation to the game modes in `www/data/gameModes.json` where appropriate.
-5. Run `python3 tools/import-pokedex.py` to add Italian names, species profiles, and descriptions,
+5. Add a collection with the generation ID to `www/data/badges.json` and translate its badge names in `Badges.names` in `www/data/i18n.json`.
+6. Run `python3 tools/import-pokedex.py` to add Italian names, species profiles, and descriptions,
    then run `npm test` and `npm run sw`.
 
 ### Pokédex data

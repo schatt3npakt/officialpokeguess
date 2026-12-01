@@ -494,7 +494,7 @@ test('shimmers only for a newly earned badge and restores earned progress withou
     Array.from({ length: 6 }, (_, i) => ({ ...bulbasaur, id: i + 1 }))
   )
   await openGame(page)
-  const awards = page.locator('pg-badges[awards-only] section')
+  const awards = page.locator('pg-badges[awards-only] .badges')
   const collection = page.locator('pg-badges:not([awards-only])')
   const badge = collection.locator('[data-badge-id="0"]')
   await expect(awards).toBeHidden()
@@ -528,6 +528,49 @@ test('shimmers only for a newly earned badge and restores earned progress withou
   await expect(badge.locator('.progress')).toHaveText('Earned')
   await expect(badge.locator('.shimmer')).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('badge-collection.png') })
+})
+
+test('filters the badge collection by generation and localizes the selected filter', async ({
+  page
+}, testInfo) => {
+  await seedPlayer(
+    page,
+    [152, 155, 158, 906].map((id) => ({ ...bulbasaur, id }))
+  )
+  await page.goto('./#/badges')
+  await dismissNotice(page)
+  const collection = page.locator('pg-badges:not([awards-only])')
+  const filter = collection.getByRole('combobox')
+  const groups = collection.locator('[data-generation]:visible')
+  await expect(filter).toHaveAccessibleName('Generation')
+  await expect(filter.locator('option')).toHaveCount(10)
+  await expect(filter.locator('option:checked')).toHaveText('All generations')
+  await expect(groups).toHaveCount(9)
+
+  await filter.selectOption('2')
+  await expect(groups).toHaveCount(1)
+  await expect(filter.locator('option:checked')).toHaveText('Generation 2 · Johto')
+  await expect(groups).toHaveAttribute('data-generation', '2')
+  await expect(groups.getByText('Johto starters')).toBeVisible()
+  await expect(groups.getByText('Earned', { exact: true })).toBeVisible()
+  await expect(collection.getByText('Paldea starters')).toBeHidden()
+  await page.screenshot({ path: testInfo.outputPath('badges-generation-filter.png') })
+
+  await filter.selectOption('9')
+  await expect(groups).toHaveAttribute('data-generation', '9')
+  await expect(groups.locator('li').filter({ hasText: 'Paldea starters' })).toContainText('1/3')
+
+  const options = await openPlayerOptions(page)
+  await options.getByRole('button', { name: 'Italiano' }).click()
+  await options.getByRole('button', { name: 'Salva' }).click()
+  await expect(filter).toHaveAccessibleName('Generazione')
+  await expect(filter).toHaveValue('9')
+  await expect(filter.locator('option:checked')).toHaveText('Generazione 9 · Paldea')
+  await expect(groups.getByText('Pokémon iniziali di Paldea')).toBeVisible()
+
+  await filter.selectOption('')
+  await expect(filter.locator('option:checked')).toHaveText('Tutte le generazioni')
+  await expect(groups).toHaveCount(9)
 })
 
 test('a cosmetic Rattata artwork pilot keeps its species identity in selection and migrated saves', async ({

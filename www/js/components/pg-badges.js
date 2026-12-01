@@ -3,12 +3,30 @@ import { css, html } from '../core/css.js'
 import { asset } from '../core/paths.js'
 import { t } from '../core/i18n.js'
 import { badgeProgress } from '../game/badges.js'
+import { GENS } from '../game/gens.js'
 
 class PgBadges extends BaseElement {
   static template = html`
-    <section aria-labelledby="badge-title">
+    <section class="badges" aria-labelledby="badge-title">
       <h1 id="badge-title"></h1>
-      <ul></ul>
+      <label class="filter" hidden>
+        <span data-i18n="Badges.generation"></span>
+        <select>
+          <option value="" data-i18n="Badges.allGenerations"></option>
+          ${GENS.map(({ id }) => `<option value="${id}" data-i18n="Generations.${id}"></option>`).join('')}
+        </select>
+      </label>
+      <div class="collections" hidden>
+        ${GENS.map(
+          ({ id }) => html`
+            <section data-generation="${id}">
+              <h2 data-i18n="Generations.${id}"></h2>
+              <ul></ul>
+            </section>
+          `
+        ).join('')}
+      </div>
+      <ul class="awards" hidden></ul>
     </section>
     <p class="announcement" aria-live="polite" aria-atomic="true" hidden></p>
   `
@@ -25,7 +43,7 @@ class PgBadges extends BaseElement {
         padding: 20px;
       }
 
-      :host(:not([awards-only])) section {
+      :host(:not([awards-only])) .badges {
         max-width: 640px;
         margin-inline: auto;
       }
@@ -33,6 +51,43 @@ class PgBadges extends BaseElement {
       h1 {
         font-size: 1.5rem;
         margin: 0 0 16px;
+      }
+
+      .filter {
+        display: grid;
+        gap: 6px;
+        max-width: 320px;
+        margin-bottom: 24px;
+      }
+
+      select {
+        width: 100%;
+        min-width: 0;
+        padding: 9px 10px;
+        border: 1px solid var(--theme-color);
+        border-radius: 8px;
+        background-color: var(--contrast-color);
+        color: var(--theme-color);
+        font: inherit;
+
+        &:focus-visible {
+          outline: 2px solid var(--theme-color);
+          outline-offset: 3px;
+        }
+      }
+
+      .collections {
+        display: grid;
+        gap: 24px;
+      }
+
+      h2 {
+        font-size: 1rem;
+        margin: 0 0 10px;
+      }
+
+      .collections.filtered h2 {
+        display: none;
       }
 
       ul {
@@ -89,7 +144,7 @@ class PgBadges extends BaseElement {
         white-space: nowrap;
       }
 
-      :host([awards-only]) section {
+      :host([awards-only]) .badges {
         position: fixed;
         top: 47%;
         left: 50%;
@@ -108,7 +163,7 @@ class PgBadges extends BaseElement {
         }
       }
 
-      :host([awards-only]) ul {
+      :host([awards-only]) .awards {
         display: block;
       }
 
@@ -144,39 +199,69 @@ class PgBadges extends BaseElement {
   ]
 
   connected() {
-    const awardsOnly = this.hasAttribute('awards-only')
-    const section = this.$('section')
+    if (this.hasAttribute('awards-only')) this.#connectAwards()
+    else this.#connectCollections()
+  }
+
+  #connectAwards() {
+    const section = this.$('.badges')
     const announcement = this.$('.announcement')
-    if (awardsOnly) {
-      section.setAttribute('aria-hidden', 'true')
-      announcement.hidden = false
-    }
+    const list = this.$('.awards')
+    section.setAttribute('aria-hidden', 'true')
+    announcement.hidden = false
+    list.hidden = false
     this.watch(
-      (s) => [awardsOnly ? s.game.badgeAwards : s.player.catches.records, s.settings.language],
-      ([data, language], previous) => {
-        const badges = awardsOnly ? data : badgeProgress(data)
-        const title = t(awardsOnly ? 'Badges.awarded' : 'Badges.title', language)
+      (s) => [s.game.badgeAwards, s.settings.language],
+      ([badges, language], previous) => {
+        const title = t('Badges.awarded', language)
         const items = badges.map((badge) =>
-          this.#renderBadge(badge, language, awardsOnly, data !== previous?.[0])
+          this.#renderBadge(badge, language, { showProgress: false, animate: badges !== previous?.[0] })
         )
         section.hidden = items.length === 0
         this.$('h1').textContent = title
-        this.$('ul').replaceChildren(...items)
-        if (awardsOnly)
-          announcement.textContent = items.length
-            ? `${title}. ${items.map((item) => item.textContent).join(', ')}`
-            : ''
+        list.replaceChildren(...items)
+        announcement.textContent = items.length
+          ? `${title}. ${items.map((item) => item.textContent).join(', ')}`
+          : ''
       }
     )
   }
 
-  #renderBadge(badge, language, awardsOnly, animate) {
+  #connectCollections() {
+    const filter = this.$('select')
+    const collections = this.$('.collections')
+    const groups = this.$$('[data-generation]')
+    this.$('.filter').hidden = false
+    collections.hidden = false
+    this.listen(filter, 'change', () => {
+      collections.classList.toggle('filtered', Boolean(filter.value))
+      for (const group of groups)
+        group.hidden = Boolean(filter.value && group.dataset.generation !== filter.value)
+      this.scrollTop = 0
+    })
+    this.watch(
+      (s) => [s.player.catches.records, s.settings.language],
+      ([records, language]) => {
+        const badges = badgeProgress(records)
+        this.$('h1').textContent = t('Badges.title', language)
+        for (const group of groups) {
+          const generation = Number(group.dataset.generation)
+          const items = badges.filter((badge) => badge.generation === generation)
+          group
+            .querySelector('ul')
+            .replaceChildren(...items.map((badge) => this.#renderBadge(badge, language)))
+        }
+      }
+    )
+  }
+
+  #renderBadge(badge, language, { showProgress = true, animate = false } = {}) {
     const item = document.createElement('li')
     item.dataset.badgeId = badge.id
     const image = asset(badge.earned ? badge.image : badge.hiddenImage)
     const emblem = document.createElement('span')
     emblem.className = 'emblem'
-    if (awardsOnly && animate) {
+    if (animate) {
       emblem.style.setProperty('--badge', `url("${image}")`)
       emblem.classList.add('shimmer')
     }
@@ -192,7 +277,7 @@ class PgBadges extends BaseElement {
     name.className = 'name'
     name.textContent = t(`Badges.names.${badge.id}`, language)
     details.append(name)
-    if (!awardsOnly) {
+    if (showProgress) {
       const progress = document.createElement('span')
       progress.className = 'progress'
       progress.textContent = badge.earned

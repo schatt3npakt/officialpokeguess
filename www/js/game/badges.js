@@ -9,10 +9,10 @@ export async function loadBadges() {
 }
 
 export function badgeProgress(records, catalog = collections) {
-  return catalog.flatMap(({ hiddenImage, badges }) =>
+  return catalog.flatMap(({ generation, hiddenImage, badges }) =>
     badges.map((badge) => {
       const caught = badge.pokemon.filter((id) => records[id]).length
-      return { ...badge, hiddenImage, caught, earned: caught === badge.pokemon.length }
+      return { ...badge, generation, hiddenImage, caught, earned: caught === badge.pokemon.length }
     })
   )
 }
