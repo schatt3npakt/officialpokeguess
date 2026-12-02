@@ -54,6 +54,8 @@ test('every species has a first-game entry and localized game attribution', () =
   assert.deepEqual(Object.keys(entries), Object.keys(pokemon))
   for (const [id, { game, text }] of Object.entries(entries)) {
     assert.ok(text.en?.trim(), `${id} English fallback`)
+    assert.ok(text.de?.trim(), `${id} German description`)
+    assert.notEqual(text.de, text.en, `${id} German description repeats the English text`)
     for (const lang of LANGUAGES) assert.ok(games[game]?.[lang]?.trim(), `${game} title in ${lang}`)
     for (const [lang, value] of Object.entries(text)) {
       assert.ok(LANGUAGES.includes(lang) && value.trim(), `${id} ${lang}`)

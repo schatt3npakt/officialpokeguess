@@ -59,16 +59,24 @@ class PgApp extends BaseElement {
           z-index: -1;
           bottom: 0;
           left: 0;
-          width: clamp(7rem, min(42vw, 38dvh), 24rem);
+          width: 30vw;
           aspect-ratio: 1;
-          transform: translate(-25%, 25%);
+          transform: translate(-10%, 10%);
           background-color: var(--theme-color);
           mask-mode: alpha;
           mask-repeat: no-repeat;
           mask-size: contain;
           mask-position: center;
-          opacity: 0.5;
+          opacity: 0.25;
           pointer-events: none;
+
+          @media (orientation: portrait) {
+            top: 50%;
+            bottom: auto;
+            left: 50%;
+            width: 80vw;
+            transform: translate(-50%, -50%);
+          }
         }
       }
 

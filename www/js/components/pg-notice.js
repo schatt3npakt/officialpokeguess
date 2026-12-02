@@ -29,10 +29,6 @@ class PgNotice extends BaseElement {
         }
       }
 
-      .modal::backdrop {
-        background: transparent;
-      }
-
       button {
         border: none;
         border-radius: 15px;

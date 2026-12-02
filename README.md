@@ -119,6 +119,8 @@ default form's height and weight from `pokemon.csv`. The importer also reads Ita
 `pokemon_species_names.csv`. For each species it selects the earliest available official Pokédex
 entry by release order in the pinned snapshot. Simultaneous versions are resolved by version ID.
 The initial Japanese releases are absent from the flavor-text data, so Kanto entries use Pokémon Red.
-The Pokédex displays the localized source game and uses its English text when a translation is
-unavailable in that same version. The data loads on demand and ships with the app for offline use.
+When the snapshot lacks German text for the selected game, the importer uses the app's German
+translation of that entry from `tools/pokedex-de-translations.json`. The Pokédex displays the
+localized source game and falls back to English for other missing translations. The data loads on
+demand and ships with the app for offline use.
 [PokéAPI CSV snapshot](https://github.com/PokeAPI/pokeapi/tree/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv)

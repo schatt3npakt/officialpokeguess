@@ -64,19 +64,24 @@ export const entryStyles = css`
     }
   }
 
-  .thumb {
-    display: inline-block;
+  .thumbnail {
     margin-right: 25px;
     width: 50px;
     height: 50px;
-    object-fit: contain;
     flex-shrink: 0;
-    filter: brightness(0) ${outline('var(--theme-color)')};
     mix-blend-mode: var(--img-blend);
 
     @media (min-width: 720px) {
       width: 100px;
     }
+  }
+
+  .thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) ${outline('var(--theme-color)')};
 
     .caught & {
       filter: brightness(1) ${outline('var(--theme-color)')};
@@ -121,6 +126,8 @@ export function createEntry(id, caught, lang) {
   entry.classList.toggle('caught', Boolean(caught))
   entry.classList.toggle('perfect', Boolean(caught?.isPerfect))
 
+  const thumbnail = document.createElement('span')
+  thumbnail.className = 'thumbnail'
   const img = document.createElement('img')
   img.className = 'thumb'
   img.loading = 'lazy'
@@ -128,7 +135,16 @@ export function createEntry(id, caught, lang) {
   img.width = 50
   img.height = 50
   img.alt = ''
-  img.src = pokemonIcon(id)
+  if (!caught) {
+    img.addEventListener(
+      'load',
+      () => {
+        thumbnail.style.setProperty('--pokemon-artwork', `url("${img.src}")`)
+        thumbnail.classList.add('silhouette')
+      },
+      { once: true }
+    )
+  }
   img.addEventListener(
     'error',
     () => {
@@ -136,6 +152,8 @@ export function createEntry(id, caught, lang) {
     },
     { once: true }
   )
+  img.src = pokemonIcon(id)
+  thumbnail.append(img)
 
   const info = document.createElement('span')
   info.className = 'info'
@@ -165,6 +183,6 @@ export function createEntry(id, caught, lang) {
   }
 
   info.append(top, bottom)
-  entry.append(img, info)
+  entry.append(thumbnail, info)
   return entry
 }

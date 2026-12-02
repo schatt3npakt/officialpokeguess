@@ -191,11 +191,19 @@ test('renders the favorite silhouette behind the game in day, night, and Game Bo
   await expect(silhouette).toBeVisible()
   await expect(silhouette).toHaveCSS('mask-image', /\/assets\/pokemon\/4\.webp/)
   await expect(silhouette).toHaveCSS('mask-mode', 'alpha')
-  await expect(silhouette).toHaveCSS('opacity', '0.5')
+  await expect(silhouette).toHaveCSS('opacity', '0.25')
   await expect(silhouette).toHaveCSS('pointer-events', 'none')
   const box = await silhouette.boundingBox()
-  expect(box.x).toBeCloseTo(-box.width / 4, 0)
-  expect(box.y + box.height).toBeCloseTo(page.viewportSize().height + box.height / 4, 0)
+  const { width, height } = page.viewportSize()
+  if (height >= width) {
+    expect(box.width).toBeCloseTo(width * 0.8, 0)
+    expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0)
+    expect(box.y + box.height / 2).toBeCloseTo(height / 2, 0)
+  } else {
+    expect(box.width).toBeCloseTo(width * 0.3, 0)
+    expect(box.x).toBeCloseTo(-box.width * 0.1, 0)
+    expect(box.y + box.height).toBeCloseTo(height + box.height * 0.1, 0)
+  }
   await page.evaluate(async () => {
     const image = new globalThis.Image()
     image.src = './assets/pokemon/4.webp'
@@ -654,6 +662,31 @@ test('filters the Pokédex and opens the caught Pokémon detail', async ({ page 
   await expect(detail.locator('.source-game dd')).toHaveText('Pokémon Red')
 })
 
+test('uses the game silhouette tint for uncaught Pokédex artwork and thumbnails', async ({ page }) => {
+  await seedPlayer(page, [charmander])
+  await openGame(page)
+  const tint = await page.locator('pg-poke-image .visual').evaluate(getSilhouetteTint)
+  expect(tint).toBe('rgb(0, 184, 148)')
+
+  await page.goto('./#/pokedex')
+  const pokedex = page.locator('pg-pokedex-view')
+  await expect(pokedex.locator('.pokeimage')).toHaveCSS('opacity', '0')
+  expect(await pokedex.locator('.artwork').evaluate(getSilhouetteTint)).toBe(tint)
+
+  const search = pokedex.getByRole('button', { name: 'Pokédex search' })
+  if (await search.isVisible()) await search.click()
+  await pokedex.getByRole('button', { name: 'Generation 1 · Kanto' }).click()
+  await expect(pokedex.locator('.entry[data-id="1"] .thumb')).toHaveCSS('opacity', '0')
+  expect(await pokedex.locator('.entry[data-id="1"] .thumbnail').evaluate(getSilhouetteTint)).toBe(tint)
+  await expect(pokedex.locator('.entry[data-id="4"] .thumb')).toHaveCSS('opacity', '1')
+  await pokedex.locator('.entry[data-id="4"]').click()
+  await expect(pokedex.locator('.pokeimage')).toHaveCSS('opacity', '1')
+
+  function getSilhouetteTint(element) {
+    return globalThis.getComputedStyle(element, '::before').backgroundColor
+  }
+})
+
 test('loads Pokédex descriptions on demand and keeps them in sync with catch status and language', async ({
   page
 }) => {
@@ -673,6 +706,10 @@ test('loads Pokédex descriptions on demand and keeps them in sync with catch st
   await expect(source.locator('dd')).toHaveText('Pokémon Red')
 
   const options = await openPlayerOptions(page)
+  await options.getByRole('button', { name: 'Deutsch' }).click()
+  await expect(description).toHaveText(pokedexEntries[1].text.de)
+  await expect(description).toHaveAttribute('lang', 'de')
+  await expect(source.locator('dd')).toHaveText('Pokémon Rot')
   await options.getByRole('button', { name: 'Français' }).click()
   await expect(description).toHaveText(pokedexEntries[1].text.en)
   await expect(description).toHaveAttribute('lang', 'en')
@@ -1104,7 +1141,9 @@ test('shows original art when enabled for an already caught Pokémon', async ({ 
   await expectArtwork(artwork)
   await expect(artwork).toHaveCSS('opacity', '1')
   await expect
-    .poll(() => artwork.evaluate((img) => globalThis.getComputedStyle(img.parentElement, '::before').display))
+    .poll(() =>
+      artwork.evaluate((img) => globalThis.getComputedStyle(img.parentElement, '::before').maskImage)
+    )
     .toBe('none')
 })
 

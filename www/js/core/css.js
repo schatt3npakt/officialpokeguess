@@ -42,6 +42,11 @@ export const baseStyles = css`
     display: none !important;
   }
 
+  dialog::backdrop {
+    background-color: var(--theme-color);
+    opacity: 0.5;
+  }
+
   ::selection {
     background: var(--theme-color);
     color: var(--contrast-color);
@@ -58,10 +63,6 @@ export const modalStyles = css`
     background: var(--contrast-color);
     color: var(--theme-color);
     box-shadow: 0 10px 32px rgb(0 0 0 / 0.25);
-  }
-
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.55);
   }
 
   dialog h2 {

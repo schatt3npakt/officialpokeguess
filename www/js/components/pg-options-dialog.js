@@ -101,10 +101,6 @@ class PgOptionsDialog extends BaseElement {
         height: 100vh;
         overflow: visible;
         color: var(--theme-color);
-
-        &::backdrop {
-          background: transparent;
-        }
       }
 
       .inner {
