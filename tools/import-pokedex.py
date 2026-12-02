@@ -10,6 +10,7 @@ from urllib.request import urlopen
 REVISION = "de6760be38b60a3024f1d9054330ff265f0dc619"
 SOURCE = f"https://raw.githubusercontent.com/PokeAPI/pokeapi/{REVISION}/data/v2/csv/"
 DATA = Path(__file__).resolve().parents[1] / "www" / "data"
+GERMAN_TRANSLATIONS = Path(__file__).with_name("pokedex-de-translations.json")
 LANGUAGES = ("en", "de", "fr", "it")
 
 def read_csv(name):
@@ -26,6 +27,7 @@ def write_species_data(file, data):
 
 
 def first_game_entries(pokemon, language_codes):
+    german_translations = json.loads(GERMAN_TRANSLATIONS.read_text(encoding="utf-8"))
     release_order = {row["id"]: int(row["order"]) for row in read_csv("version_groups")}
     versions = {row["id"]: row for row in read_csv("versions")}
     texts = defaultdict(lambda: defaultdict(dict))
@@ -57,6 +59,11 @@ def first_game_entries(pokemon, language_codes):
         game = versions[version_id]["identifier"]
         if "en" not in translations or not all(lang in version_names[version_id] for lang in LANGUAGES):
             raise ValueError(f"Incomplete source game data for species {species_id} ({game})")
+        if not translations.get("de"):
+            german = german_translations.get(game, {}).get(species_id)
+            if not german:
+                raise ValueError(f"Missing German translation for species {species_id} ({game})")
+            translations["de"] = german
         games[game] = version_names[version_id]
         entries[species_id] = {"game": game, "text": translations}
     return {"games": games, "entries": entries}

@@ -13,6 +13,7 @@ import {
   loadSpeciesDescriptions
 } from '../../game/pokedex-data.js'
 import { icons } from '../icons.js'
+import { silhouetteStyles } from '../pokemon-silhouette.js'
 import { TYPE_COLORS, createEntry, entryStyles } from './entry.js'
 import '../pg-collapsible.js'
 import '../pg-layer.js'
@@ -26,7 +27,9 @@ class PgPokedexView extends BaseElement {
   static template = html`
     <div class="pokedex">
       <div class="detail">
-        <img class="pokeimage" alt="" decoding="async" width="300" height="300" />
+        <div class="artwork">
+          <img class="pokeimage" alt="" decoding="async" width="300" height="300" />
+        </div>
         <div class="first-row">
           <div class="info">
             <p class="number"></p>
@@ -92,6 +95,7 @@ class PgPokedexView extends BaseElement {
   `
 
   static styles = [
+    silhouetteStyles,
     entryStyles,
     css`
       :host {
@@ -187,21 +191,29 @@ class PgPokedexView extends BaseElement {
         }
       }
 
-      .pokeimage {
-        display: block;
+      .artwork {
         margin: auto;
         max-width: 150px;
         width: 100%;
-        height: auto;
-        object-fit: contain;
         mix-blend-mode: var(--img-blend);
-        filter: brightness(0) drop-shadow(1px 0 0 var(--theme-color)) drop-shadow(-1px 0 0 var(--theme-color))
-          drop-shadow(0 1px 0 var(--theme-color)) drop-shadow(0 -1px 0 var(--theme-color));
 
         @media (min-width: 720px) {
           max-width: 300px;
           padding: 10px;
+
+          &::before {
+            inset: 10px;
+          }
         }
+      }
+
+      .pokeimage {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        filter: brightness(0) drop-shadow(1px 0 0 var(--theme-color)) drop-shadow(-1px 0 0 var(--theme-color))
+          drop-shadow(0 1px 0 var(--theme-color)) drop-shadow(0 -1px 0 var(--theme-color));
 
         .caught & {
           filter: brightness(1) drop-shadow(1px 0 0 var(--theme-color))
@@ -418,7 +430,11 @@ class PgPokedexView extends BaseElement {
     const lang = store.state.settings.language
     const caught = this.#records[id]
     this.$('.detail').classList.toggle('caught', Boolean(caught))
-    this.$('.pokeimage').src = pokemonImage(id)
+    const artwork = this.$('.artwork')
+    const image = pokemonImage(id)
+    artwork.classList.toggle('silhouette', !caught)
+    artwork.style.setProperty('--pokemon-artwork', `url("${image}")`)
+    this.$('.pokeimage').src = image
     this.$('.number').textContent = `#${formatNumber(id)}`
     this.$('.name').textContent = caught ? getName(id, lang) : '???'
     const timestamp = caught?.timeStamp

@@ -2,6 +2,7 @@ import { BaseElement, define } from '../../core/base-element.js'
 import { css, html } from '../../core/css.js'
 import { pokemonImage } from '../../core/paths.js'
 import { game } from '../../game/round.js'
+import { silhouetteStyles } from '../pokemon-silhouette.js'
 
 const outline = (px, color = 'var(--theme-color)') =>
   `drop-shadow(${px}px 0 0 ${color}) drop-shadow(-${px}px 0 0 ${color}) drop-shadow(0 ${px}px 0 ${color}) drop-shadow(0 -${px}px 0 ${color})`
@@ -14,6 +15,7 @@ class PgPokeImage extends BaseElement {
   `
 
   static styles = [
+    silhouetteStyles,
     css`
       :host {
         display: grid;
@@ -106,22 +108,6 @@ class PgPokeImage extends BaseElement {
       }
 
       @supports (mask-image: none) {
-        .visual::before {
-          position: absolute;
-          inset: 0;
-          content: '';
-          background: var(--theme-color);
-          mask: var(--round-artwork) center / contain no-repeat;
-        }
-
-        .visual:not(.show, .reveal, .flee-reveal) img {
-          opacity: 0;
-        }
-
-        .visual:is(.show, .flee-reveal)::before {
-          display: none;
-        }
-
         .reveal:not(.show) img {
           filter: none;
           animation: reveal-color 2s ease both;
@@ -223,7 +209,7 @@ class PgPokeImage extends BaseElement {
       async (id) => {
         const request = ++this.#request
         visual.hidden = true
-        visual.style.removeProperty('--round-artwork')
+        visual.style.removeProperty('--pokemon-artwork')
         fallback.hidden = true
         if (!id) {
           img.removeAttribute('src')
@@ -239,7 +225,7 @@ class PgPokeImage extends BaseElement {
           decoded = false
         }
         if (signal.aborted || request !== this.#request) return
-        if (decoded) visual.style.setProperty('--round-artwork', `url("${source}")`)
+        if (decoded) visual.style.setProperty('--pokemon-artwork', `url("${source}")`)
         visual.hidden = !decoded
         fallback.hidden = decoded
         game.imageReady(id)
@@ -260,13 +246,15 @@ class PgPokeImage extends BaseElement {
       (s) => {
         const c = visual.classList
         const revealed = s.phase === 'won' || s.phase === 'fled-reveal'
+        const showArtwork = Boolean(s.alreadyCaught && s.revealCaught)
         this.toggleAttribute('concealed', !s.showPokeImage && !revealed)
         for (let i = 0; i < 4; i++)
           c.toggle(`obscure${i}`, s.showPartOfImage && s.imagePart === i && !revealed)
         c.toggle('legendary', s.special === 'legendary')
         c.toggle('mythical', s.special === 'mythical')
         c.toggle('night', !s.isDay)
-        c.toggle('show', Boolean(s.alreadyCaught && s.revealCaught))
+        c.toggle('show', showArtwork)
+        c.toggle('silhouette', !showArtwork && s.phase !== 'fled-reveal')
         c.toggle('reveal', s.phase === 'won')
         c.toggle('flee', s.phase === 'fled')
         c.toggle('flee-reveal', s.phase === 'fled-reveal')
